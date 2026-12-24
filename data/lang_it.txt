@@ -1,0 +1,2167 @@
+# KaiVideo in italiano.
+# Ogni riga in inglese è seguita dalla sua traduzione, con una riga vuota
+# tra le coppie. %d, %s e simili restano uguali e nello stesso ordine. Vedi source/lang.h.
+language = Italiano
+
+ (.srt file)
+ (file .srt)
+
+ (VobSub file)
+ (file VobSub)
+
+ The connection isn't encrypted: use https outside your home.
+ La connessione non è cifrata: usa https fuori casa.
+
+ · %d watched offline, told to the server when it's back
+ · %d visti offline, il server lo saprà quando torna
+
+ · converted, %.0f Mb/s
+ · convertito, %.0f Mb/s
+
+%.80s can't be read as a font.
+Impossibile leggere %.80s come carattere.
+
+%d downloading · %d on the card (%s) · %d deleted
+%d in download · %d sulla scheda (%s) · %d eliminati
+
+%d episode
+%d episodio
+
+%d episode added to Downloads (+ menu).
+%d episodio aggiunto ai Download (menu +).
+
+%d episodes
+%d episodi
+
+%d episodes added to Downloads (+ menu).
+%d episodi aggiunti ai Download (menu +).
+
+%d episodes added to Downloads; %d can't be: %s
+%d episodi aggiunti ai Download; %d non si possono: %s
+
+%d failed
+%d non riusciti
+
+%d h %d min
+%d h %d min
+
+%d min
+%d min
+
+%d paused
+%d in pausa
+
+%d seasons · %d episodes
+%d stagioni · %d episodi
+
+%d-bit %s video can't be played.
+Impossibile riprodurre video %d bit %s.
+
+%s %dx%d, %.3g fps
+%s %dx%d, %.3g fps
+
+%s %dx%d, %.3g fps, software
+%s %dx%d, %.3g fps, via software
+
+%s %s on %s answers.%s
+%s %s su %s risponde.%s
+
+%s (burned in)
+%s (impressi)
+
+%s can't be read (JPEG or PNG, up to 50 megapixels).
+Impossibile leggere %s (JPEG o PNG, fino a 50 megapixel).
+
+%s installed: open OunceTV again
+%s installata: riapri OunceTV
+
+%s is out
+È uscita la %s
+
+%s is out, in Brewstore
+È uscita la %s, in Brewstore
+
+%s is out: A installs it
+È uscita la %s: A la installa
+
+%s is out: A looks again
+È uscita la %s: A cerca di nuovo
+
+%s of %s
+%s di %s
+
+%s server, like 192.168.0.10:8096
+Server %s, ad esempio 192.168.0.10:8096
+
+%s user name
+Nome utente %s
+
+%s video can't be played: OunceTV plays H.264, HEVC, VP9, AV1 and VP8.
+Impossibile riprodurre video %s: OunceTV riproduce H.264, HEVC, VP9, AV1 e VP8.
+
+%s%s; they go on after
+%s%s; riprendono dopo
+
+%s's library couldn't be read: it shows as before.
+Impossibile leggere la libreria di %s: resta quella di prima.
+
+%s's own
+Quello di %s
+
+%s's videos are in the library.
+I video di %s sono nella libreria.
+
+%s, %d kHz, %d channel
+%s, %d kHz, %d canale
+
+%s, %d kHz, %d channels
+%s, %d kHz, %d canali
+
+1 Mb/s
+1 Mb/s
+
+1.5 Mb/s
+1,5 Mb/s
+
+10 Mb/s
+10 Mb/s
+
+12-hour
+12 ore
+
+15 Mb/s
+15 Mb/s
+
+2 Mb/s
+2 Mb/s
+
+20 Mb/s
+20 Mb/s
+
+24-hour
+24 ore
+
+3 Mb/s
+3 Mb/s
+
+30 Mb/s
+30 Mb/s
+
+4 Mb/s
+4 Mb/s
+
+40 Mb/s
+40 Mb/s
+
+420 kb/s
+420 kb/s
+
+4K: your server converts it for the console.
+4K: il tuo server lo converte per la console.
+
+6 Mb/s
+6 Mb/s
+
+720 kb/s
+720 kb/s
+
+8 Mb/s
+8 Mb/s
+
+[^v] choose  [<>][A] change  [B] back
+[^v] scegli  [<>][A] cambia  [B] indietro
+
+[^v] choose  [>][A] open  [B] close
+[^v] scegli  [>][A] apri  [B] chiudi
+
+[A] choose  [^v] category  [B] back
+[A] scegli  [^v] categoria  [B] indietro
+
+[A] choose  [B] back  [+] exit
+[A] scegli  [B] indietro  [+] esci
+
+[A] choose  [B] cancel  [+] exit
+[A] scegli  [B] annulla  [+] esci
+
+[A] choose  [B] close
+[A] scegli  [B] chiudi
+
+[A] choose  [B] close  [+] exit
+[A] scegli  [B] chiudi  [+] esci
+
+[A] download again  [X] take off the list
+[A] riscarica  [X] togli dalla lista
+
+[A] open  [B] folder above  [<>] page  [Y] search  [ZL][ZR] tabs  [+] menu
+[A] apri  [B] cartella sopra  [<>] pagina  [Y] cerca  [ZL][ZR] schede  [+] menu
+
+[A] open  [B] folder above  [X] use this folder  [-] cancel
+[A] apri  [B] cartella sopra  [X] usa questa cartella  [-] annulla
+
+[A] open  [Y] categories  [ZL][ZR] tabs  [-] settings  [+] menu
+[A] apri  [Y] categorie  [ZL][ZR] schede  [-] impostazioni  [+] menu
+
+[A] open  [Y] search  [ZL][ZR] tabs  [-] settings  [+] menu
+[A] apri  [Y] cerca  [ZL][ZR] schede  [-] impostazioni  [+] menu
+
+[A] pause  [<>] 10 s  [L][R] 1 min  [^] playback  [X] audio  [Y] subtitles  [-] hide  [B] back  [+] menu  [ZL] start
+[A] pausa  [<>] 10 s  [L][R] 1 min  [^] riproduzione  [X] audio  [Y] sottotitoli  [-] nascondi  [B] indietro  [+] menu  [ZL] inizio
+
+[A] pause  [L][R] channel  [^] playback  [X] audio  [Y] subtitles  [-] hide  [B] back  [+] menu
+[A] pausa  [L][R] canale  [^] riproduzione  [X] audio  [Y] sottotitoli  [-] nascondi  [B] indietro  [+] menu
+
+[A] pause / go on  [X] cancel
+[A] pausa / riprendi  [X] annulla
+
+[A] play  [X] delete from the card
+[A] riproduci  [X] elimina dalla scheda
+
+[A] play  [X] watched  [<>] season  [B] back  [Y] search  [ZL][ZR] tabs  [+] menu
+[A] riproduci  [X] visto  [<>] stagione  [B] indietro  [Y] cerca  [ZL][ZR] schede  [+] menu
+
+[A] play  [X] watched  [R] favorite  [L] download season  [<>] season  [B] back  [ZL][ZR] tabs
+[A] riproduci  [X] visto  [R] preferito  [L] scarica stagione  [<>] stagione  [B] indietro  [ZL][ZR] schede
+
+[A] play  [Y] from the start  [X] watched  [B] back
+[A] riproduci  [Y] dall'inizio  [X] visto  [B] indietro
+
+[A] play  [Y] from the start  [X] watched  [R] favorite  [L] download  [B] back
+[A] riproduci  [Y] dall'inizio  [X] visto  [R] preferito  [L] scarica  [B] indietro
+
+[A] press  [B] delete
+[A] premi  [B] cancella
+
+[A] try again  [X] cancel
+[A] riprova  [X] annulla
+
+[A] watch  [^v] channel  [<>] guide  [ZL][ZR] tabs  [-] settings  [+] menu
+[A] guarda  [^v] canale  [<>] guida  [ZL][ZR] schede  [-] impostazioni  [+] menu
+
+[A][B] back
+[A][B] indietro
+
+[B] cancel
+[B] annulla
+
+[L][R] channel  [B] cancel
+[L][R] canale  [B] annulla
+
+[Y] clear deleted
+[Y] svuota eliminati
+
+[Y] type a search  [A] open  [ZL][ZR] tabs  [-] settings  [+] menu
+[Y] scrivi ricerca  [A] apri  [ZL][ZR] schede  [-] impostazioni  [+] menu
+
+A %s
+A %s
+
+A download is on the card.
+Un download è già sulla scheda.
+
+A video player for Switch 2 homebrew on kaiHEN.
+Un lettore video homebrew per Switch 2 con kaiHEN.
+
+A-B loop
+Ripetizione A-B
+
+About
+Informazioni
+
+Accent color
+Colore d'accento
+
+Add to Favorites
+Aggiungi ai Preferiti
+
+Added to Downloads (+ menu).
+Aggiunto ai Download (menu +).
+
+Added to Downloads: the server converts it first, at %.0f Mb/s.
+Aggiunto ai Download: prima il server lo converte, a %.0f Mb/s.
+
+Added to Favorites.
+Aggiunto ai Preferiti.
+
+All films
+Tutti i film
+
+All series
+Tutte le serie
+
+Allow without signing (old NAS)
+Consenti senza firma (NAS vecchio)
+
+Already looking for videos.
+Ricerca dei video già in corso.
+
+Already on it.
+È già in corso.
+
+AM
+AM
+
+and enter this code.
+e inserisci questo codice.
+
+Arabic
+Arabo
+
+Audio
+Audio
+
+Audio delay
+Ritardo audio
+
+Auto
+Auto
+
+Back
+Indietro
+
+Back to the library
+Torna alla libreria
+
+Background
+Sfondo
+
+Background blur
+Sfocatura sfondo
+
+Black
+Nero
+
+Blue
+Blu
+
+Built-in
+Integrato
+
+Cancel
+Annulla
+
+Cancelling...
+Annullamento...
+
+Catalan
+Catalano
+
+Categories
+Categorie
+
+CC
+CC
+
+Certificate check
+Verifica certificato
+
+Changing the sound track
+Cambio della traccia audio
+
+Chapter %d
+Capitolo %d
+
+Check once a day
+Controlla una volta al giorno
+
+Checking the PIN...
+Verifica del PIN...
+
+Chinese
+Cinese
+
+Choose the folder with your videos
+Scegli la cartella con i tuoi video
+
+Choose the library folder first.
+Prima scegli la cartella della libreria.
+
+Clear
+Svuota
+
+Cleared %d deleted download from the list.
+%d download eliminato tolto dalla lista.
+
+Cleared %d deleted downloads from the list.
+%d download eliminati tolti dalla lista.
+
+Clock
+Orologio
+
+Close OunceTV and open it again to use the new version.
+Chiudi OunceTV e riaprilo per usare la nuova versione.
+
+Color
+Colore
+
+Connected to %s as %s. Loading its library...
+Connesso a %s come %s. Caricamento della libreria...
+
+Contacting plex.tv...
+Contatto con plex.tv...
+
+Contacting the server...
+Contatto con il server...
+
+Continue watching
+Continua a guardare
+
+Converting
+Conversione
+
+Converting · %d%% · %s
+Conversione · %d%% · %s
+
+Couldn't look: A tries again
+Impossibile cercare: A riprova
+
+Credits and licenses
+Riconoscimenti e licenze
+
+Cyan
+Ciano
+
+Czech
+Ceco
+
+Danish
+Danese
+
+Dark
+Scuro
+
+Dark box
+Riquadro scuro
+
+Delete
+Cancella
+
+DELETED FROM THE CARD
+ELIMINATI DALLA SCHEDA
+
+Deleted from the card
+Eliminato dalla scheda
+
+Deleted from the card. It stays under Deleted, to download again.
+Eliminato dalla scheda. Resta tra gli eliminati, per riscaricarlo.
+
+Display
+Schermo
+
+Download
+Scarica
+
+Download again
+Riscarica
+
+Download cancelled.
+Download annullato.
+
+Download converted
+Scarica convertito
+
+Download paused.
+Download in pausa.
+
+Download season
+Scarica stagione
+
+DOWNLOADING
+IN DOWNLOAD
+
+Downloading
+In download
+
+Downloading %s... %d%%
+Download della %s... %d%%
+
+Downloading it again.
+Nuovo download in corso.
+
+Downloads
+Download
+
+Downloads wait while this plays from the server
+I download attendono mentre questo viene riprodotto dal server
+
+Dutch
+Olandese
+
+Emby
+Emby
+
+English
+Inglese
+
+Enter the PIN
+Inserisci il PIN
+
+Enter the server's address first, or find it on this network.
+Prima inserisci l'indirizzo del server, o cercalo in questa rete.
+
+Enter the server's address first.
+Prima inserisci l'indirizzo del server.
+
+EPISODE
+EPISODIO
+
+Episode %d
+Episodio %d
+
+Episodes are found by names like "Show S01E02".
+Gli episodi vengono trovati da nomi come "Serie S01E02".
+
+Every video here is an episode of a series.
+Ogni video qui è un episodio di una serie.
+
+Exit
+Esci
+
+Exit OunceTV
+Esci da OunceTV
+
+Exit OunceTV?
+Uscire da OunceTV?
+
+Failed
+Non riuscito
+
+Favorite
+Preferito
+
+Favorite series
+Serie preferita
+
+Favorites
+Preferiti
+
+Files
+File
+
+Fill
+Riempi
+
+Film
+Film
+
+FILM
+FILM
+
+Films
+Film
+
+Find servers on this network
+Cerca server in questa rete
+
+Finishing...
+Completamento...
+
+Finnish
+Finlandese
+
+Font
+Carattere
+
+Found %d servers. Using %s at %s; type another under Server.
+Trovati %d server. Uso %s su %s; scrivine un altro in Server.
+
+Found %s at %s.
+Trovato %s su %s.
+
+Frames: %.1f a second, %.1f%% late
+Fotogrammi: %.1f al secondo, %.1f%% in ritardo
+
+Frames: measuring...
+Fotogrammi: misurazione...
+
+FFmpeg, libsmb2 and FriBidi under the LGPL 2.1.
+FFmpeg, libsmb2 e FriBidi con licenza LGPL 2.1.
+
+Free and open source under the MIT license.
+Libero e open source con licenza MIT.
+
+French
+Francese
+
+From start
+Dall'inizio
+
+German
+Tedesco
+
+Getting subtitles...
+Download dei sottotitoli...
+
+GitHub couldn't be reached.
+Impossibile raggiungere GitHub.
+
+GitHub's answer about the latest version couldn't be used.
+La risposta di GitHub sull'ultima versione non è utilizzabile.
+
+Greek
+Greco
+
+Green
+Verde
+
+HDR: your server converts it for the console.
+HDR: il tuo server lo converte per la console.
+
+Hebrew
+Ebraico
+
+High
+Alta
+
+High bitrate: your server converts it for the console.
+Bitrate alto: il tuo server lo converte per la console.
+
+Hindi
+Hindi
+
+Home
+Home
+
+Hungarian
+Ungherese
+
+In Favorites
+Nei Preferiti
+
+In Jellyfin on your phone or computer, open your
+In Jellyfin, sul telefono o sul computer, apri il tuo
+
+In use
+In uso
+
+Indonesian
+Indonesiano
+
+It couldn't be added to the downloads.
+Impossibile aggiungerlo ai download.
+
+It couldn't be written to the card.
+Impossibile scriverlo sulla scheda.
+
+It stopped.
+Si è fermato.
+
+It's on the card: it plays from there. Downloads (+ menu) deletes it.
+È sulla scheda: viene riprodotto da lì. Si elimina in Download (menu +).
+
+Italian
+Italiano
+
+Its download waits while it plays from the server, and the others too
+Il suo download attende mentre viene riprodotto dal server, e anche gli altri
+
+Japanese
+Giapponese
+
+Jellyfin
+Jellyfin
+
+OunceTV %s is installed: it runs from the next start.
+OunceTV %s è installata: si usa dal prossimo avvio.
+
+OunceTV %s is out, on its GitHub page.
+È uscito OunceTV %s, sulla sua pagina GitHub.
+
+OunceTV %s is out: Settings > About installs it.
+È uscito OunceTV %s: Impostazioni > Informazioni lo installa.
+
+OunceTV %s is out: update it in Brewstore.
+È uscito OunceTV %s: aggiornalo in Brewstore.
+
+OunceTV can't download from there.
+OunceTV non può scaricare da lì.
+
+OunceTV finds the films and series in it and its folders: - or Settings > Library folder.
+OunceTV trova i film e le serie in essa e nelle sue cartelle: - o Impostazioni > Cartella scheda SD.
+
+OunceTV is up to date.
+OunceTV è aggiornato.
+
+OunceTV plays MP4, MKV and WebM files (H.264, HEVC, VP9, AV1, VP8).
+OunceTV riproduce file MP4, MKV e WebM (H.264, HEVC, VP9, AV1, VP8).
+
+Korean
+Coreano
+
+Language
+Lingua
+
+Large
+Grande
+
+LATER
+DOPO
+
+Library
+Libreria
+
+Linked. Finding your Plex server...
+Collegato. Ricerca del tuo server Plex...
+
+LIVE
+IN DIRETTA
+
+Live TV
+TV in diretta
+
+Loading...
+Caricamento...
+
+Look for an update
+Cerca un aggiornamento
+
+Looking for %s servers on this network...
+Ricerca di server %s in questa rete...
+
+Looking for videos...
+Ricerca dei video...
+
+Looking for videos... %zu
+Ricerca dei video... %zu
+
+Looking...
+Ricerca...
+
+Low
+Bassa
+
+Made by
+Creato da
+
+Malay
+Malese
+
+Medium
+Media
+
+Midnight
+Mezzanotte
+
+Network: %.1f Mb/s
+Rete: %.1f Mb/s
+
+No channels
+Nessun canale
+
+No films
+Nessun film
+
+No guide for now
+Nessuna guida per ora
+
+No guide for these hours
+Nessuna guida per queste ore
+
+No Jellyfin server answered on this network. Type its address under Server.
+Nessun server Jellyfin ha risposto in questa rete. Scrivi il suo indirizzo in Server.
+
+No series
+Nessuna serie
+
+No sound
+Senza audio
+
+No subtitles
+Senza sottotitoli
+
+No videos here yet
+Ancora nessun video qui
+
+No videos or folders here.
+Nessun video o cartella qui.
+
+None
+Nessuno
+
+Norwegian
+Norvegese
+
+Not affiliated with or endorsed by Nintendo.
+Non affiliato né approvato da Nintendo.
+
+Not chosen
+Non scelta
+
+Not enough memory for this video's frames.
+Memoria insufficiente per i fotogrammi di questo video.
+
+Not installed: A tries again
+Non installata: A riprova
+
+Not set
+Non impostato
+
+Not signed in
+Non connesso
+
+Not signed: someone on your network could change what's read. Use it only for an old NAS.
+Senza firma: qualcuno nella tua rete potrebbe cambiare ciò che viene letto. Usalo solo con un NAS vecchio.
+
+Nothing answered at that address and port. Is the server on, and is the port right (usually 8096)?
+Nessuna risposta a quell'indirizzo e porta. Il server è acceso e la porta è giusta (di solito 8096)?
+
+Nothing downloaded yet: open a film or episode from a server and press L.
+Ancora nessun download: apri un film o un episodio da un server e premi L.
+
+Nothing found
+Nessun risultato
+
+Nothing here yet
+Ancora niente qui
+
+Nothing in the library is called "%s".
+Niente nella libreria si chiama "%s".
+
+Nothing yet: open a film or episode from a server and press L to download it.
+Ancora niente: apri un film o un episodio da un server e premi L per scaricarlo.
+
+Off
+No
+
+Off: any certificate
+No: qualsiasi certificato
+
+Off: asked when the folder is used
+No: richiesta quando si usa la cartella
+
+On
+Sì
+
+ON NOW
+IN ONDA
+
+ON THE CARD
+SULLA SCHEDA
+
+On the card
+Sulla scheda
+
+On your phone or computer, go to plex.tv/link
+Sul telefono o sul computer, vai su plex.tv/link
+
+On: not signed
+Sì: senza firma
+
+Only for shared folders (SMB)
+Solo per cartelle condivise (SMB)
+
+Open source (MIT)  ·  github.com/mizuiroame/kaivideo
+Open source (MIT)  ·  github.com/mizuiroame/kaivideo
+
+Orange
+Arancione
+
+Original
+Originale
+
+Out of memory.
+Memoria esaurita.
+
+Outline
+Contorno
+
+Password
+Password
+
+Password for %s (%s)
+Password di %s (%s)
+
+Paused
+In pausa
+
+Paused at %d%%
+In pausa al %d%%
+
+Paused · %d%%
+In pausa · %d%%
+
+Picture
+Immagine
+
+Pink
+Rosa
+
+Play
+Riproduci
+
+Play next episode
+Riproduci episodio successivo
+
+play now
+riproduci ora
+
+Playback
+Riproduzione
+
+Playing it streams it from the server: the downloads pause until you stop.
+Riproducendolo lo trasmetti dal server: i download si fermano finché non smetti.
+
+Playing: converted by Jellyfin
+Riproduzione: convertito da Jellyfin
+
+Playing: converted by Jellyfin, at most %s
+Riproduzione: convertito da Jellyfin, al massimo %s
+
+Playing: from the SD card
+Riproduzione: dalla scheda SD
+
+Playing: the original file from Jellyfin
+Riproduzione: il file originale da Jellyfin
+
+Plays your videos from the SD card, a network folder, or your Jellyfin, Emby or
+Riproduce i tuoi video da scheda SD, cartella di rete o dal tuo server Jellyfin, Emby o
+
+Plex
+Plex
+
+Plex Home
+Plex Home
+
+Plex server, with sound tracks, subtitles and a library of your films and series.
+Plex, con tracce audio, sottotitoli e una libreria dei tuoi film e serie.
+
+plex.tv can't be reached.
+Impossibile raggiungere plex.tv.
+
+plex.tv refused that.
+plex.tv l'ha rifiutato.
+
+Plum
+Prugna
+
+PM
+PM
+
+Polish
+Polacco
+
+Portuguese
+Portoghese
+
+Press X again to cancel it.
+Premi di nuovo X per annullarlo.
+
+Press X again to delete it from the card.
+Premi di nuovo X per eliminarlo dalla scheda.
+
+Profile
+Profilo
+
+profile, choose Quick Connect and enter this code.
+profilo, scegli Quick Connect e inserisci questo codice.
+
+Purple
+Viola
+
+Put JPEG or PNG images in a Backgrounds folder in your library folder.
+Metti immagini JPEG o PNG in una cartella Backgrounds dentro la cartella della libreria.
+
+Reading more of this catalog...
+Lettura di altri titoli del catalogo...
+
+Reading the guide...
+Lettura della guida...
+
+Reading your Plex Home...
+Lettura del tuo Plex Home...
+
+Ready ahead: %.0f MB
+Pronto in anticipo: %.0f MB
+
+Ready ahead: %.1f s
+Pronto in anticipo: %.1f s
+
+Recently added
+Aggiunti di recente
+
+Red
+Rosso
+
+Remember the password
+Ricorda la password
+
+Removed from Favorites.
+Rimosso dai Preferiti.
+
+Resume
+Riprendi
+
+Resumed at %s  ·  ZL from the start
+Ripreso da %s  ·  ZL dall'inizio
+
+Romanian
+Rumeno
+
+Russian
+Russo
+
+S%02dE%02d · %s
+S%02dE%02d · %s
+
+Saved on the card as its hash, which opens this share just as the password does.
+Salvata sulla scheda come hash, che apre questa cartella proprio come la password.
+
+Saved until OunceTV closes: the password isn't kept on the card.
+Salvata fino alla chiusura di OunceTV: la password non viene tenuta sulla scheda.
+
+Saved: the password is only encoded on the card. Use a user that can only read the videos.
+Salvata: sulla scheda la password è solo codificata. Usa un utente che possa solo leggere i video.
+
+Saving as MKV · %d%%
+Salvataggio in MKV · %d%%
+
+SD card
+Scheda SD
+
+SD card folder
+Cartella scheda SD
+
+Search
+Cerca
+
+Search films and series
+Cerca film e serie
+
+Search films, series and episodes  (A or Y)
+Cerca film, serie ed episodi  (A o Y)
+
+Season %d
+Stagione %d
+
+Season %d, episode %d
+Stagione %d, episodio %d
+
+Season on the card
+Stagione sulla scheda
+
+Season: %d of %d on the card
+Stagione: %d di %d sulla scheda
+
+Series
+Serie
+
+SERIES
+SERIE
+
+Series in Favorites
+Serie nei Preferiti
+
+Server
+Server
+
+Server video quality
+Qualità video del server
+
+Settings
+Impostazioni
+
+Sign in at plex.tv/link
+Accedi su plex.tv/link
+
+Sign in to its server to download it.
+Accedi al suo server per scaricarlo.
+
+Sign in to Jellyfin
+Accedi a Jellyfin
+
+Sign in to Plex
+Accedi a Plex
+
+Sign in to Plex first.
+Prima accedi a Plex.
+
+Sign in with a code
+Accedi con un codice
+
+Sign in with a password
+Accedi con una password
+
+Sign out
+Esci dall'account
+
+Sign out first to change the server.
+Prima esci dall'account per cambiare server.
+
+Signing is only for shared folders (SMB).
+La firma vale solo per le cartelle condivise (SMB).
+
+Size
+Dimensione
+
+Skip
+Salta
+
+Skip credits
+Salta titoli di coda
+
+Skip intro
+Salta intro
+
+Skip preview
+Salta anteprima
+
+Skip recap
+Salta riassunto
+
+Small
+Piccola
+
+Sound: %s
+Audio: %s
+
+Sound: %s. %s
+Audio: %s. %s
+
+Spanish
+Spagnolo
+
+Speed
+Velocità
+
+Speed: %s
+Velocità: %s
+
+Starting...
+Avvio...
+
+Statistics
+Statistiche
+
+Still asking plex.tv...
+Ancora in attesa di plex.tv...
+
+Still asking the network...
+Ricerca nella rete in corso...
+
+Still downloading: playing it streams it from the server, and its download and the others pause until you stop.
+Download in corso: riproducendolo lo trasmetti dal server, e il suo download e gli altri si fermano finché non smetti.
+
+Stretch
+Allunga
+
+Style
+Stile
+
+Subtitle delay
+Ritardo sottotitoli
+
+Subtitles
+Sottotitoli
+
+Subtitles off
+Sottotitoli disattivati
+
+Subtitles: %s
+Sottotitoli: %s
+
+Swedish
+Svedese
+
+Switch Plex profile
+Cambia profilo Plex
+
+Switching to %s...
+Passaggio a %s...
+
+Taken off the list.
+Tolto dalla lista.
+
+Test the connection
+Prova la connessione
+
+Testing the connection...
+Prova della connessione...
+
+Thai
+Thailandese
+
+That address answers (%ld), but not as %s. Check the port and the path.
+Quell'indirizzo risponde (%ld), ma non come %s. Controlla la porta e il percorso.
+
+That address answers, but it isn't %s. Check the port (usually 8096).
+Quell'indirizzo risponde, ma non è %s. Controlla la porta (di solito 8096).
+
+That folder can't be opened.
+Impossibile aprire quella cartella.
+
+That isn't a server's address.
+Non è l'indirizzo di un server.
+
+That password can't be used.
+Questa password non si può usare.
+
+That place can't convert videos.
+Quel luogo non può convertire video.
+
+That port may want a secure connection: write https:// before the address.
+Quella porta potrebbe richiedere una connessione sicura: scrivi https:// prima dell'indirizzo.
+
+That profile is no longer in this Plex Home.
+Quel profilo non è più in questo Plex Home.
+
+That track can't be played.
+Impossibile riprodurre quella traccia.
+
+The audio output isn't available.
+L'uscita audio non è disponibile.
+
+The card needs %.1f GB more free for it.
+Alla scheda servono altri %.1f GB liberi.
+
+The channel's own stream can't be read.
+Impossibile leggere il flusso del canale.
+
+The connection failed. Check the address and the network.
+Connessione non riuscita. Controlla l'indirizzo e la rete.
+
+The connection is signed again.
+La connessione è di nuovo firmata.
+
+The connection to the server was lost.
+Connessione al server persa.
+
+The console's decoder can't play this %s video (%dx%d, 0x%x).
+Il decoder della console non può riprodurre questo video %s (%dx%d, 0x%x).
+
+The decoding thread can't start.
+Impossibile avviare il thread di decodifica.
+
+The download didn't match GitHub's checksum: nothing was changed.
+Il download non corrisponde al checksum di GitHub: non è stato cambiato nulla.
+
+The download goes on.
+Il download continua.
+
+The file has no video.
+Il file non contiene video.
+
+The keyboard couldn't open.
+Impossibile aprire la tastiera.
+
+The library couldn't be read.
+Impossibile leggere la libreria.
+
+The library's folder name is too long for downloads.
+Il nome della cartella della libreria è troppo lungo per i download.
+
+The name in the address couldn't be found. Check it, or use the server's IP address.
+Nome nell'indirizzo non trovato. Controllalo, o usa l'indirizzo IP del server.
+
+The network can't be used.
+Impossibile usare la rete.
+
+The network couldn't be asked. Type the server's address under Server.
+Impossibile interrogare la rete. Scrivi l'indirizzo del server in Server.
+
+The network folder's password isn't remembered: it's asked for when the folder is used.
+La password della cartella di rete non viene ricordata: viene chiesta quando si usa la cartella.
+
+The new version couldn't be downloaded.
+Impossibile scaricare la nuova versione.
+
+The new version couldn't be written to the card: nothing was changed.
+Impossibile scrivere la nuova versione sulla scheda: non è stato cambiato nulla.
+
+The password is kept on the card.
+La password viene tenuta sulla scheda.
+
+The password won't be kept on the card: OunceTV asks for it when the folder is used.
+La password non verrà tenuta sulla scheda: OunceTV la chiederà quando la cartella verrà usata.
+
+The secure connection failed. Does the server use https on that port?
+Connessione sicura non riuscita. Il server usa https su quella porta?
+
+the server
+il server
+
+The server answered %ld.
+Il server ha risposto %ld.
+
+The server can't be reached.
+Impossibile raggiungere il server.
+
+The server can't convert this sound track.
+Il server non può convertire questa traccia audio.
+
+The server can't play this video here.
+Il server non può riprodurre questo video qui.
+
+The server comes from your Plex account.
+Il server viene dal tuo account Plex.
+
+The server couldn't convert this video (its log may say why).
+Il server non è riuscito a convertire questo video (il suo log potrebbe dire perché).
+
+The server didn't answer in time. Is the console on the same network as the server?
+Il server non ha risposto in tempo. La console è nella stessa rete del server?
+
+The server didn't let it be downloaded.
+Il server non ne ha permesso il download.
+
+The server didn't start converting this sound track.
+Il server non ha iniziato a convertire questa traccia audio.
+
+The server didn't start converting this video.
+Il server non ha iniziato a convertire questo video.
+
+The server doesn't have this video any more.
+Il server non ha più questo video.
+
+The server doesn't sign the connection (an old NAS, or a folder open to guests). If you trust your home network, turn on Allow without signing on this page.
+Il server non firma la connessione (un NAS vecchio, o una cartella aperta agli ospiti). Se ti fidi della tua rete di casa, attiva Consenti senza firma in questa pagina.
+
+The server found can't be used: type its address under Server.
+Impossibile usare il server trovato: scrivi il suo indirizzo in Server.
+
+The server refused that.
+Il server l'ha rifiutato.
+
+The server signed this console out.
+Il server ha disconnesso questa console.
+
+The server stopped converting it.
+Il server ha smesso di convertirlo.
+
+The server stopped sending it.
+Il server ha smesso di inviarlo.
+
+The server's answer can't be read.
+Impossibile leggere la risposta del server.
+
+The server's certificate isn't trusted. If the server has its own certificate, turn Certificate check off.
+Il certificato del server non è attendibile. Se il server ha un certificato proprio, disattiva Verifica certificato.
+
+The server's conversion can't be read.
+Impossibile leggere la conversione del server.
+
+The sound thread can't start.
+Impossibile avviare il thread audio.
+
+The video can't be decoded.
+Impossibile decodificare il video.
+
+The video can't be opened now.
+Impossibile aprire il video ora.
+
+The video can't be prepared for the decoder.
+Impossibile preparare il video per il decoder.
+
+The video couldn't be loaded.
+Impossibile caricare il video.
+
+The video decoder refused the video (0x%x).
+Il decoder video ha rifiutato il video (0x%x).
+
+The video decoder stopped taking the video.
+Il decoder video ha smesso di accettare il video.
+
+Theme
+Tema
+
+This %s video can't be decoded.
+Impossibile decodificare questo video %s.
+
+This is %s: A looks now
+Questa è la %s: A cerca ora
+
+This isn't a video OunceTV can read (MP4, MKV or WebM).
+Non è un video che OunceTV può leggere (MP4, MKV o WebM).
+
+This library on the server has no films or episodes OunceTV found.
+OunceTV non ha trovato film o episodi in questa libreria del server.
+
+This Plex account has no other profiles.
+Questo account Plex non ha altri profili.
+
+This Plex account has no server.
+Questo account Plex non ha server.
+
+This profile has no access to this Plex server.
+Questo profilo non ha accesso a questo server Plex.
+
+This profile needs its PIN.
+Questo profilo richiede il suo PIN.
+
+This season is in Downloads already (+ menu).
+Questa stagione è già nei Download (menu +).
+
+This video has no subtitles.
+Questo video non ha sottotitoli.
+
+This video has one sound track.
+Questo video ha una sola traccia audio.
+
+This video's picture format can't be shown.
+Impossibile mostrare il formato d'immagine di questo video.
+
+This video's sound (%s) can't be played.
+Impossibile riprodurre l'audio di questo video (%s).
+
+This video's sound can't be played.
+Impossibile riprodurre l'audio di questo video.
+
+Thumbnails
+Miniature
+
+Too many wrong PINs. Wait a few minutes and try again.
+Troppi PIN errati. Attendi qualche minuto e riprova.
+
+Track %d
+Traccia %d
+
+Tuning in...
+Sintonizzazione...
+
+Turkish
+Turco
+
+Ukrainian
+Ucraino
+
+Unwatched
+Non visto
+
+UP NEXT
+A SEGUIRE
+
+UP NEXT  ·  %d s
+A SEGUIRE  ·  %d s
+
+Up to date
+Aggiornato
+
+Update it in Brewstore.
+Aggiornalo in Brewstore.
+
+Update the library
+Aggiorna la libreria
+
+Updating the servers' libraries... %d
+Aggiornamento delle librerie dei server... %d
+
+Use this folder
+Usa questa cartella
+
+Version %s
+Versione %s
+
+Video quality
+Qualità video
+
+Video: %s
+Video: %s
+
+Vietnamese
+Vietnamita
+
+Volume
+Volume
+
+Waiting
+In attesa
+
+Waiting for the network (%s)
+In attesa della rete (%s)
+
+Waiting for the server...
+In attesa del server...
+
+Waiting to download
+In attesa di download
+
+Watched
+Visto
+
+Watching as %s. Loading their library...
+Guardi come %s. Caricamento della sua libreria...
+
+Which media server?
+Quale server multimediale?
+
+White
+Bianco
+
+Who's watching?
+Chi sta guardando?
+
+Without the password the network folder can't be read.
+Senza la password la cartella di rete non si può leggere.
+
+Wrong PIN.
+PIN errato.
+
+Wrong user name or password.
+Nome utente o password errati.
+
+Yellow
+Giallo
+
+Your Emby server: sign in with its user name and password.
+Il tuo server Emby: accedi con nome utente e password.
+
+Your Jellyfin server: sign in with Quick Connect or a password.
+Il tuo server Jellyfin: accedi con Quick Connect o con una password.
+
+Your Plex account: sign in at plex.tv/link, and its server is found.
+Il tuo account Plex: accedi su plex.tv/link e il suo server viene trovato.
+
+Your Plex server doesn't answer.
+Il tuo server Plex non risponde.
+
+Your server converts this format for the console.
+Il tuo server converte questo formato per la console.
+
+[ZL][ZR] tabs  [+] menu
+[ZL][ZR] schede  [+] menu
+
+Address
+Indirizzo
+
+Enter the folder's address first.
+Prima inserisci l'indirizzo della cartella.
+
+Forget this folder
+Dimentica questa cartella
+
+Network folder
+Cartella di rete
+
+Network folder set: test the connection, or open it in Files.
+Cartella di rete impostata: prova la connessione, o aprila in File.
+
+Network folder · %s
+Cartella di rete · %s
+
+Nothing answered at that address and port. Is the server on, and is the port right?
+Nessuna risposta a quell'indirizzo e porta. Il server è acceso e la porta è giusta?
+
+Set up the network folder in Settings first.
+Prima imposta la cartella di rete in Impostazioni.
+
+That address answers, but it isn't a WebDAV folder. Check the path after the port.
+Quell'indirizzo risponde, ma non è una cartella WebDAV. Controlla il percorso dopo la porta.
+
+That folder isn't on the server.
+Quella cartella non è sul server.
+
+That folder's name is too long.
+Il nome di quella cartella è troppo lungo.
+
+The network folder answers. At its top: folders %d, videos %d.
+La cartella di rete risponde. Al livello principale: cartelle %d, video %d.
+
+The network folder is forgotten.
+Cartella di rete dimenticata.
+
+The server doesn't let this user see that folder.
+Il server non permette a questo utente di vedere quella cartella.
+
+The server's certificate isn't trusted.
+Il certificato del server non è attendibile.
+
+User and password
+Utente e password
+
+Playing: from the network folder
+Riproduzione: dalla cartella di rete
+
+A shared folder (SMB) or WebDAV folder on your network. X shows its library; Files shows it first.
+Una cartella condivisa (SMB) o WebDAV nella tua rete. X mostra la sua libreria; appare per prima in File.
+
+Address: \\PC\Videos (shared folder), 192.168.0.10:8098 (WebDAV or web), ftp://nas or sftp://nas
+Indirizzo: \\PC\Videos (cartella condivisa), 192.168.0.10:8098 (WebDAV o web), ftp://nas o sftp://nas
+
+Nothing answered at that address. Is the computer on, and is the folder shared?
+Nessuna risposta a quell'indirizzo. Il computer è acceso e la cartella è condivisa?
+
+That isn't a network folder's address.
+Non è l'indirizzo di una cartella di rete.
+
+That isn't a network folder's address: \\PC\Videos, smb://, http://, https://, ftp://, ftps://, ftpes:// or sftp://.
+Non è l'indirizzo di una cartella di rete: \\PC\Videos, smb://, http://, https://, ftp://, ftps://, ftpes:// o sftp://.
+
+That shared folder isn't on the computer. Check the share's name after the computer's.
+Quella cartella condivisa non è sul computer. Controlla il nome della condivisione dopo quello del computer.
+
+The shared folder couldn't be opened (%d: %s).
+Impossibile aprire la cartella condivisa (%d: %s).
+
+User name (empty: none; DOMAIN\user for a domain)
+Nome utente (vuoto: nessuno; DOMINIO\utente per un dominio)
+
+%d channels
+%d canali
+
+%d IPTV channels (the list has no guide).
+%d canali IPTV (la lista non ha guida).
+
+%d IPTV channels, with their guide.
+%d canali IPTV, con la guida.
+
+%d IPTV channels; the guide: %s
+%d canali IPTV; la guida: %s
+
+[A] choose  [^v] group  [B] back
+[A] scegli  [^v] gruppo  [B] indietro
+
+All channels
+Tutti i canali
+
+An M3U list needs no user: its address is enough.
+Una lista M3U non ha bisogno di utente: basta l'indirizzo.
+
+An XMLTV guide's address (empty: the list's own)
+Indirizzo di una guida XMLTV (vuoto: quella della lista)
+
+Enter the list's address first.
+Inserisci prima l'indirizzo della lista.
+
+Enter the server, and its user and password, first.
+Inserisci prima il server, l'utente e la password.
+
+Forget this list
+Dimentica questa lista
+
+Groups
+Gruppi
+
+Guide (XMLTV)
+Guida (XMLTV)
+
+IPTV
+IPTV
+
+List set.
+Lista impostata.
+
+Now the server's address.
+Ora l'indirizzo del server.
+
+Testing the connection: loading the channels…
+Prova della connessione: caricamento dei canali…
+
+The server says the user or password is wrong.
+Il server dice che utente o password sono errati.
+
+List type
+Tipo di lista
+
+Live TV comes from your Jellyfin server, or an IPTV list (Settings > IPTV).
+La TV in diretta arriva dal tuo server Jellyfin o da una lista IPTV (Impostazioni > IPTV).
+
+Load the channels
+Carica i canali
+
+Loading the channels…
+Caricamento dei canali…
+
+Loading…
+Caricamento…
+
+M3U list
+Lista M3U
+
+No channels in this group
+Nessun canale in questo gruppo
+
+Only for Xtream
+Solo per Xtream
+
+Out of memory
+Memoria esaurita
+
+Press Y to choose another group.
+Premi Y per scegliere un altro gruppo.
+
+Reading the guide…
+Lettura della guida…
+
+Saved: the password is only encoded on the card.
+Salvato: la password è solo codificata sulla scheda.
+
+Server set: now its user and password.
+Server impostato: ora utente e password.
+
+That address isn't an M3U list.
+Quell'indirizzo non è una lista M3U.
+
+That channel isn't in the list any more.
+Quel canale non è più nella lista.
+
+That isn't an address: it starts with http:// or https://.
+Non è un indirizzo: inizia con http:// o https://.
+
+That isn't an Xtream server, or the user or password is wrong.
+Non è un server Xtream, oppure utente o password sono errati.
+
+The account isn't active (%s).
+L'account non è attivo (%s).
+
+The channels come in a moment.
+I canali arrivano tra un momento.
+
+The guide couldn't be read.
+Non è stato possibile leggere la guida.
+
+The guide has nothing for these channels.
+La guida non ha nulla per questi canali.
+
+The IPTV list is forgotten.
+La lista IPTV è stata dimenticata.
+
+The list couldn't be read.
+Non è stato possibile leggere la lista.
+
+The list's own
+Quella della lista
+
+The M3U list's address: https://...
+Indirizzo della lista M3U: https://...
+
+The server didn't answer.
+Il server non ha risposto.
+
+The server's channels couldn't be read.
+Non è stato possibile leggere i canali del server.
+
+The Xtream server: http://host:port
+Il server Xtream: http://host:porta
+
+User name
+Nome utente
+
+Xtream
+Xtream
+
+Your own M3U list or Xtream account: its channels show in Live, with their guide.
+La tua lista M3U o il tuo account Xtream: i canali compaiono in Live, con la guida.
+
+The channel doesn't answer: it may be off the air.
+Il canale non risponde: forse non è in onda.
+
+The channel's server certificate can't be trusted.
+Il certificato del server del canale non è affidabile.
+
+The channel's secure connection failed.
+La connessione sicura al canale non è riuscita.
+
+The channel isn't at that address any more.
+Il canale non è più a quell'indirizzo.
+
+The channel refuses to play here (it may play only in its country).
+Il canale non si lascia vedere qui (forse solo nel suo paese).
+
+The channel's server answered %ld.
+Il server del canale ha risposto %ld.
+
+This channel isn't sent as HLS (.m3u8): OunceTV can't play it yet.
+Questo canale non è in HLS (.m3u8): OunceTV non può ancora riprodurlo.
+
+The channel's stream stopped.
+Il flusso del canale si è fermato.
+
+The list's certificates are checked again.
+I certificati della lista vengono di nuovo controllati.
+
+The list's certificates aren't checked: load the channels again.
+I certificati della lista non vengono controllati: ricarica i canali.
+
+This channel's stream isn't MPEG-TS or HLS: OunceTV can't play it.
+Il flusso di questo canale non è né MPEG-TS né HLS: OunceTV non può riprodurlo.
+
+Recently watched
+Visti di recente
+
+Reading the channels...
+Lettura dei canali...
+
+They come in a moment.
+Arrivano tra un momento.
+
+The IPTV list has none OunceTV can play (Settings > IPTV).
+La lista IPTV non ne ha nessuno che OunceTV possa riprodurre (Impostazioni > IPTV).
+
+There are too many favorites.
+Ci sono troppi preferiti.
+
+[A] watch  [^v] channel  [<>] guide  [Y] groups  [R] favorite  [ZL][ZR] tabs
+[A] guarda  [^v] canale  [<>] guida  [Y] gruppi  [R] preferito  [ZL][ZR] schede
+
+[A] watch  [^v] channel  [<>] guide  [R] favorite  [ZL][ZR] tabs  [+] menu
+[A] guarda  [^v] canale  [<>] guida  [R] preferito  [ZL][ZR] schede  [+] menu
+
+[A] watch  [R] favorite  [X] source  [ZL][ZR] tabs  [-] settings  [+] menu
+[A] guarda  [R] preferito  [X] sorgente  [ZL][ZR] schede  [-] impostazioni  [+] menu
+
+[A] open  [B] folder above  [<>] page  [ZL][ZR] tabs  [+] menu
+[A] apri  [B] cartella sopra  [<>] pagina  [ZL][ZR] schede  [+] menu
+
+Reading the episodes...
+Lettura degli episodi...
+
+The episodes couldn't be read.
+Non è stato possibile leggere gli episodi.
+
+The episodes are still being read.
+Gli episodi sono ancora in lettura.
+
+Addons: %d, catalogs: %d
+Addon: %d, cataloghi: %d
+
+[A] play  [^v] stream  [B] back
+[A] riproduci  [^v] flusso  [B] indietro
+
+A again: remove
+Di nuovo A: rimuovi
+
+a catalog couldn't be read
+non è stato possibile leggere un catalogo
+
+A: remove
+A: rimuovi
+
+Add an addon
+Aggiungi un addon
+
+Add an addon first.
+Aggiungi prima un addon.
+
+Addon
+Addon
+
+Addon added: its catalogs load.
+Addon aggiunto: i suoi cataloghi si caricano.
+
+Addons
+Addon
+
+Asking the addons for streams...
+Richiesta dei flussi agli addon...
+
+Choose a stream
+Scegli un flusso
+
+it didn't answer
+non ha risposto
+
+it must be set up on its own page first
+va prima configurato sulla sua pagina
+
+its streams couldn't be read
+non è stato possibile leggere i suoi flussi
+
+Load the catalogs
+Carica i cataloghi
+
+No addon answered.
+Nessun addon ha risposto.
+
+No stream OunceTV can play: torrents and outside links are left out.
+Nessun flusso che OunceTV possa riprodurre: torrent e link esterni sono esclusi.
+
+None added
+Nessuno aggiunto
+
+Press A again to remove this addon.
+Premi di nuovo A per rimuovere questo addon.
+
+Stream
+Flusso
+
+Stremio addons
+Addon di Stremio
+
+Stremio or Nuvio addons you add by address. Only their web streams play: no torrents.
+Addon di Stremio o Nuvio aggiunti tramite indirizzo. Si riproducono solo i flussi web: niente torrent.
+
+That isn't an addon's address, or it's added already.
+Non è l'indirizzo di un addon, oppure è già aggiunto.
+
+that isn't an addon's manifest
+non è il manifest di un addon
+
+The addon is removed.
+L'addon è stato rimosso.
+
+The addon's address (its manifest.json)
+L'indirizzo dell'addon (il suo manifest.json)
+
+the series couldn't be read
+non è stato possibile leggere la serie
+
+There are as many addons as OunceTV keeps: remove one first.
+Ci sono già tanti addon quanti OunceTV ne tiene: rimuovine prima uno.
+
+Playing: a stream from an addon
+In riproduzione: un flusso da un addon
+
+Playing: from the IPTV list
+In riproduzione: dalla lista IPTV
+
+The addon's stream couldn't be played: it may be gone, or not work here.
+Non è stato possibile riprodurre il flusso dell'addon: potrebbe non esistere più o non funzionare qui.
+
+That address answers, but not as an SFTP server. Is the port right?
+Quell'indirizzo risponde, ma non come server SFTP. La porta è giusta?
+
+That address answers, but with neither a WebDAV folder nor a list of files. Check the path after the port.
+Quell'indirizzo risponde, ma né con una cartella WebDAV né con un elenco di file. Controlla il percorso dopo la porta.
+
+That folder isn't on the server, or this user can't see it.
+Quella cartella non è sul server, o questo utente non può vederla.
+
+That video isn't on the server any more, or this user can't read it.
+Quel video non è più sul server, o questo utente non può leggerlo.
+
+The secure connection failed.
+La connessione sicura non è riuscita.
+
+The server doesn't offer a secure connection: use ftp:// instead.
+Il server non offre una connessione sicura: usa ftp:// al suo posto.
+
+The server doesn't offer SFTP to this user.
+Il server non offre SFTP a questo utente.
+
+The server's folder listing couldn't be read.
+Non è stato possibile leggere l'elenco della cartella del server.
+
+The server's key isn't the one met before: it may be another server pretending to be it. If you changed the server, set the address again in Settings.
+La chiave del server non è quella di prima: potrebbe essere un altro server che si spaccia per lui. Se hai cambiato server, reinserisci l'indirizzo in Impostazioni.
+
+The file couldn't be read.
+Non è stato possibile leggere il file.
+
+Welcome! Where are your videos?
+Benvenuto! Dove sono i tuoi video?
+
+A folder on the SD card
+Una cartella della scheda SD
+
+A network folder (SMB, WebDAV, FTP...)
+Una cartella di rete (SMB, WebDAV, FTP...)
+
+A media server (Jellyfin, Emby, Plex)
+Un media server (Jellyfin, Emby, Plex)
+
+An IPTV list
+Una lista IPTV
+
+Later
+Più tardi
+
+[A] choose  [B] later  [+] exit
+[A] scegli  [B] più tardi  [+] esci
+
+Downloads go to %s until you choose a folder.
+I download vanno in %s finché non scegli una cartella.
+
+No other source yet: add one in Settings.
+Nessun'altra fonte per ora: aggiungine una in Impostazioni.
+
+Source:
+Origine:
+
+Its own
+Il suo
+
+Home style
+Stile della Home
+
+Showcase
+Vetrina
+
+Classic
+Classico
+
+Showcase tiles
+Riquadri della vetrina
+
+Mixed
+Misti
+
+DVD covers
+Copertine DVD
+
+Landscape
+Orizzontali
+
+Episodes
+Episodi
+
+%d min left
+Mancano %d min
+
+[A] open  [Y] search  [X] source  [ZL][ZR] tabs  [-] settings  [+] menu
+[A] apri  [Y] cerca  [X] sorgente  [ZL][ZR] schede  [-] impostazioni  [+] menu
+
+Favorite channels
+Canali preferiti
+
+NEXT
+DOPO
+
+The guide has nothing on now for it.
+La guida non ha nulla in onda ora per questo canale.
+
+Watch live
+Guarda in diretta
+
+Always
+Sempre
+
+Faster 4K (slightly softer)
+4K più veloce (un po' più morbido)
+
+Faster 4K: on (lighter deblocking)
+4K più veloce: attivo (deblocking più leggero)
+
+HDR to SDR colors
+Colori HDR in SDR
+
+Picture: %s, shown as it is
+Immagine: %s, mostrata così com'è
+
+Picture: %s, shown with SDR colors
+Immagine: %s, mostrata con colori SDR
+
+When needed
+Quando serve
+
+%s won't be recorded.
+%s non verrà registrato.
+
+[A] choose  [^v] move  [B] back
+[A] scegli  [^v] sposta  [B] indietro
+
+[A] play  [X] delete  [^v] move  [B] back to the guide
+[A] riproduci  [X] elimina  [^v] sposta  [B] torna alla guida
+
+[A] watch  [^v] channel  [<>] guide  [R] record  [L] recordings  [ZL][ZR] tabs  [+] menu
+[A] guarda  [^v] canale  [<>] guida  [R] registra  [L] registrazioni  [ZL][ZR] schede  [+] menu
+
+[B] back to the guide
+[B] torna alla guida
+
+[X] cancel  [^v] move  [B] back to the guide
+[X] annulla  [^v] sposta  [B] torna alla guida
+
+[X] stop recording the series  [^v] move  [B] back to the guide
+[X] smetti di registrare la serie  [^v] sposta  [B] torna alla guida
+
+Asking the server...
+Chiedo al server...
+
+Don't record this program
+Non registrare questo programma
+
+Every episode
+Tutti gli episodi
+
+New episodes
+Nuovi episodi
+
+No program here to record.
+Nessun programma da registrare qui.
+
+No tuner free
+Nessun sintonizzatore libero
+
+Nothing recorded or scheduled yet: R on a program of the guide records it.
+Niente registrato o programmato: R su un programma della guida lo registra.
+
+On any channel
+Su qualsiasi canale
+
+Record
+Registra
+
+Record the series
+Registra la serie
+
+Record this program
+Registra questo programma
+
+RECORDED
+REGISTRATI
+
+Recording
+In registrazione
+
+Recording %s now.
+Registrazione di %s in corso.
+
+Recording deleted: %s
+Registrazione eliminata: %s
+
+Recording now
+In registrazione ora
+
+Recordings
+Registrazioni
+
+SCHEDULED
+PROGRAMMATI
+
+Scheduled
+Programmato
+
+SERIES RECORDED
+SERIE REGISTRATE
+
+Series recorded
+Serie registrata
+
+Stop recording the series
+Smetti di registrare la serie
+
+The series %s won't be recorded.
+La serie %s non verrà registrata.
+
+The server didn't take it. Has its Live TV a folder for recordings?
+Il server non l'ha accettato. La sua TV in diretta ha una cartella per le registrazioni?
+
+The server didn't take it: look at its list again.
+Il server non l'ha accettato: guarda di nuovo il suo elenco.
+
+The server records it on its own. X twice cancels it.
+Il server lo registra da solo. X due volte lo annulla.
+
+The server will record %s.
+Il server registrerà %s.
+
+The server will record every episode of %s.
+Il server registrerà tutti gli episodi di %s.
+
+This program can't be recorded.
+Questo programma non si può registrare.
+
+Today
+Oggi
+
+Tomorrow
+Domani
+
+Wait a moment: the server is still answering.
+Un momento: il server sta ancora rispondendo.
+
+Will record
+Verrà registrato
+
+Yesterday
+Ieri
+
+Your user can't delete recordings on this server.
+Il tuo utente non può eliminare registrazioni su questo server.
+
+Your user can't record on this server (it needs Live TV management).
+Il tuo utente non può registrare su questo server (serve la gestione della TV in diretta).
+
+Stop recording
+Ferma registrazione
+
+Recording stopped: %s. What was recorded stays in Recordings.
+Registrazione fermata: %s. Quanto già registrato resta in Registrazioni.

@@ -1,0 +1,2167 @@
+# KaiVideo 日本語版。
+# 英語の行の次の行がその訳で、組ごとに空行を入れます。
+# %d、%s などはそのまま、同じ順番で残します。source/lang.h を参照。
+language = 日本語
+
+ (.srt file)
+ （.srtファイル）
+
+ (VobSub file)
+ （VobSubファイル）
+
+ The connection isn't encrypted: use https outside your home.
+ 接続は暗号化されていません。自宅の外では https を使ってください。
+
+ · %d watched offline, told to the server when it's back
+ · オフラインで%d本視聴済み、接続が戻るとサーバーに伝えます
+
+ · converted, %.0f Mb/s
+ · 変換済み、%.0f Mb/s
+
+%.80s can't be read as a font.
+%.80s はフォントとして読み込めません。
+
+%d downloading · %d on the card (%s) · %d deleted
+ダウンロード中 %d · SDカード内 %d（%s） · 削除済み %d
+
+%d episode
+%d話
+
+%d episode added to Downloads (+ menu).
+%d話をダウンロードに追加しました（+メニュー）。
+
+%d episodes
+%d話
+
+%d episodes added to Downloads (+ menu).
+%d話をダウンロードに追加しました（+メニュー）。
+
+%d episodes added to Downloads; %d can't be: %s
+%d話をダウンロードに追加しました。%d話は追加できません：%s
+
+%d failed
+失敗 %d
+
+%d h %d min
+%d時間%d分
+
+%d min
+%d分
+
+%d paused
+一時停止中 %d
+
+%d seasons · %d episodes
+%dシーズン · 全%d話
+
+%d-bit %s video can't be played.
+%dビットの%s動画は再生できません。
+
+%s %dx%d, %.3g fps
+%s %dx%d, %.3g fps
+
+%s %dx%d, %.3g fps, software
+%s %dx%d, %.3g fps, ソフトウェア
+
+%s %s on %s answers.%s
+%s %s（%s）が応答しました。%s
+
+%s (burned in)
+%s（焼き込み）
+
+%s can't be read (JPEG or PNG, up to 50 megapixels).
+%s を読み込めません（JPEG または PNG、5000万画素まで）。
+
+%s installed: open OunceTV again
+%s をインストールしました：OunceTVを開き直してください
+
+%s is out
+%s が出ました
+
+%s is out, in Brewstore
+%s が出ました（Brewstore）
+
+%s is out: A installs it
+%s が出ました：Aでインストール
+
+%s is out: A looks again
+%s が出ました：Aでもう一度確認
+
+%s of %s
+%s / %s
+
+%s server, like 192.168.0.10:8096
+%sサーバー（例: 192.168.0.10:8096）
+
+%s user name
+%sのユーザー名
+
+%s video can't be played: OunceTV plays H.264, HEVC, VP9, AV1 and VP8.
+%s動画は再生できません。OunceTV が再生できるのは H.264、HEVC、VP9、AV1、VP8 です。
+
+%s%s; they go on after
+%s%s。終了後に再開します
+
+%s's library couldn't be read: it shows as before.
+%sのライブラリーを読み込めませんでした。前回の内容を表示しています。
+
+%s's own
+%sの色
+
+%s's videos are in the library.
+%sの動画がライブラリーに入りました。
+
+%s, %d kHz, %d channel
+%s、%d kHz、%dチャンネル
+
+%s, %d kHz, %d channels
+%s、%d kHz、%dチャンネル
+
+1 Mb/s
+1 Mb/s
+
+1.5 Mb/s
+1.5 Mb/s
+
+10 Mb/s
+10 Mb/s
+
+12-hour
+12時間制
+
+15 Mb/s
+15 Mb/s
+
+2 Mb/s
+2 Mb/s
+
+20 Mb/s
+20 Mb/s
+
+24-hour
+24時間制
+
+3 Mb/s
+3 Mb/s
+
+30 Mb/s
+30 Mb/s
+
+4 Mb/s
+4 Mb/s
+
+40 Mb/s
+40 Mb/s
+
+420 kb/s
+420 kb/s
+
+4K: your server converts it for the console.
+4K：サーバーが本体向けに変換します。
+
+6 Mb/s
+6 Mb/s
+
+720 kb/s
+720 kb/s
+
+8 Mb/s
+8 Mb/s
+
+[^v] choose  [<>][A] change  [B] back
+[^v] 選ぶ  [<>][A] 変更  [B] 戻る
+
+[^v] choose  [>][A] open  [B] close
+[^v] 選ぶ  [>][A] 開く  [B] 閉じる
+
+[A] choose  [^v] category  [B] back
+[A] 選ぶ  [^v] カテゴリ  [B] 戻る
+
+[A] choose  [B] back  [+] exit
+[A] 決定  [B] 戻る  [+] 終了
+
+[A] choose  [B] cancel  [+] exit
+[A] 決定  [B] キャンセル  [+] 終了
+
+[A] choose  [B] close
+[A] 決定  [B] 閉じる
+
+[A] choose  [B] close  [+] exit
+[A] 決定  [B] 閉じる  [+] 終了
+
+[A] download again  [X] take off the list
+[A] 再ダウンロード  [X] リストから外す
+
+[A] open  [B] folder above  [<>] page  [Y] search  [ZL][ZR] tabs  [+] menu
+[A] 開く  [B] 上のフォルダー  [<>] ページ  [Y] 検索  [ZL][ZR] タブ  [+] メニュー
+
+[A] open  [B] folder above  [X] use this folder  [-] cancel
+[A] 開く  [B] 上のフォルダー  [X] このフォルダーを使う  [-] キャンセル
+
+[A] open  [Y] categories  [ZL][ZR] tabs  [-] settings  [+] menu
+[A] 開く  [Y] カテゴリ  [ZL][ZR] タブ  [-] 設定  [+] メニュー
+
+[A] open  [Y] search  [ZL][ZR] tabs  [-] settings  [+] menu
+[A] 開く  [Y] 検索  [ZL][ZR] タブ  [-] 設定  [+] メニュー
+
+[A] pause  [<>] 10 s  [L][R] 1 min  [^] playback  [X] audio  [Y] subtitles  [-] hide  [B] back  [+] menu  [ZL] start
+[A] 一時停止  [<>] 10秒  [L][R] 1分  [^] 再生  [X] 音声  [Y] 字幕  [-] 隠す  [B] 戻る  [+] メニュー  [ZL] 最初から
+
+[A] pause  [L][R] channel  [^] playback  [X] audio  [Y] subtitles  [-] hide  [B] back  [+] menu
+[A] 一時停止  [L][R] チャンネル  [^] 再生  [X] 音声  [Y] 字幕  [-] 隠す  [B] 戻る  [+] メニュー
+
+[A] pause / go on  [X] cancel
+[A] 一時停止 / 再開  [X] キャンセル
+
+[A] play  [X] delete from the card
+[A] 再生  [X] SDカードから削除
+
+[A] play  [X] watched  [<>] season  [B] back  [Y] search  [ZL][ZR] tabs  [+] menu
+[A] 再生  [X] 視聴済み  [<>] シーズン  [B] 戻る  [Y] 検索  [ZL][ZR] タブ  [+] メニュー
+
+[A] play  [X] watched  [R] favorite  [L] download season  [<>] season  [B] back  [ZL][ZR] tabs
+[A] 再生  [X] 視聴済み  [R] お気に入り  [L] シーズンをダウンロード  [<>] シーズン  [B] 戻る  [ZL][ZR] タブ
+
+[A] play  [Y] from the start  [X] watched  [B] back
+[A] 再生  [Y] 最初から  [X] 視聴済み  [B] 戻る
+
+[A] play  [Y] from the start  [X] watched  [R] favorite  [L] download  [B] back
+[A] 再生  [Y] 最初から  [X] 視聴済み  [R] お気に入り  [L] ダウンロード  [B] 戻る
+
+[A] press  [B] delete
+[A] 押す  [B] 削除
+
+[A] try again  [X] cancel
+[A] 再試行  [X] キャンセル
+
+[A] watch  [^v] channel  [<>] guide  [ZL][ZR] tabs  [-] settings  [+] menu
+[A] 見る  [^v] チャンネル  [<>] 番組表  [ZL][ZR] タブ  [-] 設定  [+] メニュー
+
+[A][B] back
+[A][B] 戻る
+
+[B] cancel
+[B] キャンセル
+
+[L][R] channel  [B] cancel
+[L][R] チャンネル  [B] キャンセル
+
+[Y] clear deleted
+[Y] 削除済みを消去
+
+[Y] type a search  [A] open  [ZL][ZR] tabs  [-] settings  [+] menu
+[Y] 検索を入力  [A] 開く  [ZL][ZR] タブ  [-] 設定  [+] メニュー
+
+[ZL][ZR] tabs  [+] menu
+[ZL][ZR] タブ  [+] メニュー
+
+A %s
+A %s
+
+A download is on the card.
+ダウンロード済みのものがSDカードにあります。
+
+A shared folder (SMB) or WebDAV folder on your network. X shows its library; Files shows it first.
+ネットワーク上の共有フォルダー（SMB）または WebDAV フォルダーです。Xでそのライブラリーを表示します。「ファイル」では先頭に表示されます。
+
+A video player for Switch 2 homebrew on kaiHEN.
+kaiHEN で動く Switch 2 自作ソフト用の動画プレーヤーです。
+
+A-B loop
+A-Bリピート
+
+About
+このアプリについて
+
+Accent color
+アクセントカラー
+
+Add to Favorites
+お気に入りに追加
+
+Added to Downloads (+ menu).
+ダウンロードに追加しました（+メニュー）。
+
+Added to Downloads: the server converts it first, at %.0f Mb/s.
+ダウンロードに追加しました。先にサーバーが %.0f Mb/s に変換します。
+
+Added to Favorites.
+お気に入りに追加しました。
+
+Address
+アドレス
+
+Address: \\PC\Videos (shared folder), 192.168.0.10:8098 (WebDAV or web), ftp://nas or sftp://nas
+アドレス: \\PC\Videos（共有フォルダー）、192.168.0.10:8098（WebDAV または Web）、ftp://nas または sftp://nas
+
+All films
+すべての映画
+
+All series
+すべてのシリーズ
+
+Allow without signing (old NAS)
+署名なしを許可（古いNAS）
+
+Already looking for videos.
+すでに動画を探しています。
+
+Already on it.
+すでに実行中です。
+
+AM
+午前
+
+and enter this code.
+このコードを入力してください。
+
+Arabic
+アラビア語
+
+Audio
+音声
+
+Audio delay
+音声の遅延
+
+Auto
+自動
+
+Back
+戻る
+
+Back to the library
+ライブラリーに戻る
+
+Background
+背景
+
+Background blur
+背景のぼかし
+
+Black
+ブラック
+
+Blue
+ブルー
+
+Built-in
+内蔵
+
+Cancel
+キャンセル
+
+Cancelling...
+キャンセルしています...
+
+Catalan
+カタルーニャ語
+
+Categories
+カテゴリ
+
+CC
+CC
+
+Certificate check
+証明書の確認
+
+Changing the sound track
+音声トラックを切り替えています
+
+Chapter %d
+チャプター%d
+
+Check once a day
+1日1回確認
+
+Checking the PIN...
+PIN を確認しています...
+
+Chinese
+中国語
+
+Choose the folder with your videos
+動画のあるフォルダーを選んでください
+
+Choose the library folder first.
+先にライブラリーのフォルダーを選んでください。
+
+Clear
+消去
+
+Cleared %d deleted download from the list.
+削除済みのダウンロード%d件をリストから消去しました。
+
+Cleared %d deleted downloads from the list.
+削除済みのダウンロード%d件をリストから消去しました。
+
+Clock
+時計
+
+Close OunceTV and open it again to use the new version.
+新しいバージョンを使うには、OunceTVを閉じてもう一度開いてください。
+
+Color
+色
+
+Connected to %s as %s. Loading its library...
+%sに%sとして接続しました。ライブラリーを読み込んでいます...
+
+Contacting plex.tv...
+plex.tv に接続しています...
+
+Contacting the server...
+サーバーに接続しています...
+
+Continue watching
+続きを見る
+
+Converting
+変換中
+
+Converting · %d%% · %s
+変換中 · %d%% · %s
+
+Couldn't look: A tries again
+確認できませんでした：Aで再試行
+
+Credits and licenses
+クレジットとライセンス
+
+Cyan
+シアン
+
+Czech
+チェコ語
+
+Danish
+デンマーク語
+
+Dark
+ダーク
+
+Dark box
+暗い背景
+
+Delete
+削除
+
+DELETED FROM THE CARD
+SDカードから削除済み
+
+Deleted from the card
+SDカードから削除済み
+
+Deleted from the card. It stays under Deleted, to download again.
+SDカードから削除しました。「削除済み」に残るので、再ダウンロードできます。
+
+Display
+画面
+
+Download
+ダウンロード
+
+Download again
+再ダウンロード
+
+Download cancelled.
+ダウンロードをキャンセルしました。
+
+Download converted
+変換してダウンロード
+
+Download paused.
+ダウンロードを一時停止しました。
+
+Download season
+シーズンをダウンロード
+
+DOWNLOADING
+ダウンロード中
+
+Downloading
+ダウンロード中
+
+Downloading %s... %d%%
+%s をダウンロード中... %d%%
+
+Downloading it again.
+もう一度ダウンロードします。
+
+Downloads
+ダウンロード
+
+Downloads wait while this plays from the server
+サーバーから再生中はダウンロードを待機します
+
+Dutch
+オランダ語
+
+Emby
+Emby
+
+English
+英語
+
+Enter the folder's address first.
+先にフォルダーのアドレスを入力してください。
+
+Enter the PIN
+PIN を入力
+
+Enter the server's address first, or find it on this network.
+先にサーバーのアドレスを入力するか、このネットワークで探してください。
+
+Enter the server's address first.
+先にサーバーのアドレスを入力してください。
+
+EPISODE
+エピソード
+
+Episode %d
+第%d話
+
+Episodes are found by names like "Show S01E02".
+エピソードは「Show S01E02」のような名前で見つけます。
+
+Every video here is an episode of a series.
+ここの動画はすべてシリーズのエピソードです。
+
+Exit
+終了
+
+Exit OunceTV
+OunceTVを終了
+
+Exit OunceTV?
+OunceTVを終了しますか？
+
+Failed
+失敗
+
+Favorite
+お気に入り
+
+Favorite series
+お気に入りのシリーズ
+
+Favorites
+お気に入り
+
+Files
+ファイル
+
+Fill
+画面いっぱい
+
+Film
+映画
+
+FILM
+映画
+
+Films
+映画
+
+Find servers on this network
+このネットワークでサーバーを探す
+
+Finishing...
+仕上げています...
+
+Finnish
+フィンランド語
+
+Font
+フォント
+
+Forget this folder
+このフォルダーの登録を解除
+
+Found %d servers. Using %s at %s; type another under Server.
+%d台のサーバーが見つかりました。%s（%s）を使います。ほかのサーバーは「サーバー」に入力してください。
+
+Found %s at %s.
+%s が見つかりました（%s）。
+
+Frames: %.1f a second, %.1f%% late
+フレーム: 毎秒%.1f、遅れ%.1f%%
+
+Frames: measuring...
+フレーム: 測定中...
+
+FFmpeg, libsmb2 and FriBidi under the LGPL 2.1.
+FFmpeg、libsmb2、FriBidi は LGPL 2.1 です。
+
+Free and open source under the MIT license.
+MIT ライセンスの無料オープンソースソフトです。
+
+French
+フランス語
+
+From start
+最初から
+
+German
+ドイツ語
+
+Getting subtitles...
+字幕を取得しています...
+
+GitHub couldn't be reached.
+GitHubに接続できませんでした。
+
+GitHub's answer about the latest version couldn't be used.
+最新バージョンについてのGitHubの応答を使えませんでした。
+
+Greek
+ギリシャ語
+
+Green
+グリーン
+
+HDR: your server converts it for the console.
+HDR：サーバーが本体向けに変換します。
+
+Hebrew
+ヘブライ語
+
+High
+高
+
+High bitrate: your server converts it for the console.
+高ビットレート：サーバーが本体向けに変換します。
+
+Hindi
+ヒンディー語
+
+Home
+ホーム
+
+Hungarian
+ハンガリー語
+
+In Favorites
+お気に入り登録済み
+
+In Jellyfin on your phone or computer, open your
+スマートフォンかパソコンの Jellyfin でプロフィールを開き、
+
+In use
+使用中
+
+Indonesian
+インドネシア語
+
+It couldn't be added to the downloads.
+ダウンロードに追加できませんでした。
+
+It couldn't be written to the card.
+SDカードに書き込めませんでした。
+
+It stopped.
+停止しました。
+
+It's on the card: it plays from there. Downloads (+ menu) deletes it.
+SDカード内にあるので、そこから再生します。削除は「ダウンロード」（+メニュー）で行えます。
+
+Italian
+イタリア語
+
+Its download waits while it plays from the server, and the others too
+サーバーから再生中は、このダウンロードもほかのダウンロードも待機します
+
+Japanese
+日本語
+
+Jellyfin
+Jellyfin
+
+OunceTV %s is installed: it runs from the next start.
+OunceTV %s をインストールしました：次回の起動から使われます。
+
+OunceTV %s is out, on its GitHub page.
+OunceTV %s が出ました（GitHubのページ）。
+
+OunceTV %s is out: Settings > About installs it.
+OunceTV %s が出ました：設定 > このアプリについて でインストールできます。
+
+OunceTV %s is out: update it in Brewstore.
+OunceTV %s が出ました：Brewstoreでアップデートしてください。
+
+OunceTV can't download from there.
+OunceTV はそこからダウンロードできません。
+
+OunceTV finds the films and series in it and its folders: - or Settings > Library folder.
+OunceTV はその中とサブフォルダーの映画とシリーズを見つけます。変更は - か「設定 > SDカードのフォルダー」で行えます。
+
+OunceTV is up to date.
+OunceTVは最新です。
+
+OunceTV plays MP4, MKV and WebM files (H.264, HEVC, VP9, AV1, VP8).
+OunceTV は MP4、MKV、WebM ファイル（H.264、HEVC、VP9、AV1、VP8）を再生できます。
+
+Korean
+韓国語
+
+Language
+言語
+
+Large
+大
+
+LATER
+このあと
+
+Library
+ライブラリー
+
+Linked. Finding your Plex server...
+連携しました。Plex サーバーを探しています...
+
+LIVE
+ライブ
+
+Live TV
+ライブTV
+
+Loading...
+読み込み中...
+
+Look for an update
+アップデートを確認
+
+Looking for %s servers on this network...
+このネットワークで%sサーバーを探しています...
+
+Looking for videos...
+動画を探しています...
+
+Looking for videos... %zu
+動画を探しています... %zu
+
+Looking...
+確認中...
+
+Low
+低
+
+Made by
+制作
+
+Malay
+マレー語
+
+Medium
+中
+
+Midnight
+ミッドナイト
+
+Network folder
+ネットワークフォルダー
+
+Network folder set: test the connection, or open it in Files.
+ネットワークフォルダーを設定しました。接続をテストするか、「ファイル」で開いてください。
+
+Network folder · %s
+ネットワークフォルダー · %s
+
+Network: %.1f Mb/s
+ネットワーク: %.1f Mb/s
+
+No channels
+チャンネルがありません
+
+No films
+映画がありません
+
+No guide for now
+番組表はまだありません
+
+No guide for these hours
+この時間帯の番組表はありません
+
+No Jellyfin server answered on this network. Type its address under Server.
+このネットワークで応答した Jellyfin サーバーはありません。「サーバー」にアドレスを入力してください。
+
+No series
+シリーズがありません
+
+No sound
+音声なし
+
+No subtitles
+字幕なし
+
+No videos here yet
+まだ動画がありません
+
+No videos or folders here.
+ここには動画もフォルダーもありません。
+
+None
+なし
+
+Norwegian
+ノルウェー語
+
+Not affiliated with or endorsed by Nintendo.
+Nintendo とは無関係で、承認を受けたものではありません。
+
+Not chosen
+未選択
+
+Not enough memory for this video's frames.
+この動画のフレームに必要なメモリーが足りません。
+
+Not installed: A tries again
+インストールできませんでした：Aで再試行
+
+Not set
+未設定
+
+Not signed in
+未ログイン
+
+Not signed: someone on your network could change what's read. Use it only for an old NAS.
+署名なし：ネットワーク上の誰かが読み込む内容を書き換えられます。古いNASの場合だけ使ってください。
+
+Nothing answered at that address and port. Is the server on, and is the port right (usually 8096)?
+そのアドレスとポートから応答がありません。サーバーは起動していますか？ポートは正しいですか（通常は8096）？
+
+Nothing answered at that address and port. Is the server on, and is the port right?
+そのアドレスとポートから応答がありません。サーバーは起動していますか？ポートは正しいですか？
+
+Nothing answered at that address. Is the computer on, and is the folder shared?
+そのアドレスから応答がありません。パソコンは起動していますか？フォルダーは共有されていますか？
+
+Nothing downloaded yet: open a film or episode from a server and press L.
+まだダウンロードはありません。サーバーの映画やエピソードを開いてLを押してください。
+
+Nothing found
+見つかりませんでした
+
+Nothing here yet
+まだ何もありません
+
+Nothing in the library is called "%s".
+ライブラリーに「%s」という名前のものはありません。
+
+Nothing yet: open a film or episode from a server and press L to download it.
+まだ何もありません。サーバーの映画やエピソードを開いてLを押すとダウンロードできます。
+
+Off
+オフ
+
+Off: any certificate
+オフ：どの証明書も許可
+
+Off: asked when the folder is used
+オフ：フォルダーを使うときに入力
+
+On
+オン
+
+ON NOW
+放送中
+
+ON THE CARD
+SDカード内
+
+On the card
+SDカード内
+
+On your phone or computer, go to plex.tv/link
+スマートフォンかパソコンで plex.tv/link を開き、
+
+On: not signed
+オン：署名なし
+
+Only for shared folders (SMB)
+共有フォルダー（SMB）のみ
+
+Open source (MIT)  ·  github.com/mizuiroame/kaivideo
+オープンソース（MIT）  ·  github.com/mizuiroame/kaivideo
+
+Orange
+オレンジ
+
+Original
+オリジナル
+
+Out of memory.
+メモリーが足りません。
+
+Outline
+縁取り
+
+Password
+パスワード
+
+Password for %s (%s)
+%s のパスワード（%s）
+
+Paused
+一時停止中
+
+Paused at %d%%
+%d%%で一時停止中
+
+Paused · %d%%
+一時停止中 · %d%%
+
+Picture
+映像
+
+Pink
+ピンク
+
+Play
+再生
+
+Play next episode
+次のエピソードを再生
+
+play now
+今すぐ再生
+
+Playback
+再生
+
+Playing it streams it from the server: the downloads pause until you stop.
+再生するとサーバーからストリーミングします。停止するまでダウンロードは一時停止します。
+
+Playing: converted by Jellyfin
+再生中: Jellyfin で変換
+
+Playing: converted by Jellyfin, at most %s
+再生中: Jellyfin で変換（最大 %s）
+
+Playing: from the network folder
+再生中: ネットワークフォルダーから
+
+Playing: from the SD card
+再生中: SDカードから
+
+Playing: the original file from Jellyfin
+再生中: Jellyfin の元のファイル
+
+Plays your videos from the SD card, a network folder, or your Jellyfin, Emby or
+SDカード、ネットワークフォルダー、Jellyfin、Emby、Plex サーバーの動画を再生します。
+
+Plex
+Plex
+
+Plex Home
+Plex Home
+
+Plex server, with sound tracks, subtitles and a library of your films and series.
+音声トラック、字幕、映画とシリーズのライブラリーにも対応しています。
+
+plex.tv can't be reached.
+plex.tv に接続できません。
+
+plex.tv refused that.
+plex.tv に拒否されました。
+
+Plum
+プラム
+
+PM
+午後
+
+Polish
+ポーランド語
+
+Portuguese
+ポルトガル語
+
+Press X again to cancel it.
+もう一度Xを押すとキャンセルします。
+
+Press X again to delete it from the card.
+もう一度Xを押すとSDカードから削除します。
+
+Profile
+プロフィール
+
+profile, choose Quick Connect and enter this code.
+Quick Connect を選んでこのコードを入力してください。
+
+Purple
+パープル
+
+Put JPEG or PNG images in a Backgrounds folder in your library folder.
+ライブラリーのフォルダー内の Backgrounds フォルダーに JPEG か PNG の画像を入れてください。
+
+Reading more of this catalog...
+このカタログの続きを読み込んでいます...
+
+Reading the guide...
+番組表を読み込んでいます...
+
+Reading your Plex Home...
+Plex Home を読み込んでいます...
+
+Ready ahead: %.0f MB
+先読み: %.0f MB
+
+Ready ahead: %.1f s
+先読み: %.1f秒
+
+Recently added
+最近追加された動画
+
+Red
+レッド
+
+Remember the password
+パスワードを保存
+
+Removed from Favorites.
+お気に入りから外しました。
+
+Resume
+続きから
+
+Resumed at %s  ·  ZL from the start
+%sから再開  ·  ZLで最初から
+
+Romanian
+ルーマニア語
+
+Russian
+ロシア語
+
+S%02dE%02d · %s
+S%02dE%02d · %s
+
+Saved on the card as its hash, which opens this share just as the password does.
+ハッシュとしてカードに保存しました。このハッシュでもパスワードと同じように共有フォルダーを開けます。
+
+Saved until OunceTV closes: the password isn't kept on the card.
+OunceTVを閉じるまで保持します。パスワードはカードに保存されません。
+
+Saved: the password is only encoded on the card. Use a user that can only read the videos.
+保存しました。カード上のパスワードはエンコードされているだけです。動画を読むことしかできないユーザーを使ってください。
+
+Saving as MKV · %d%%
+MKVとして保存中 · %d%%
+
+SD card
+SDカード
+
+SD card folder
+SDカードのフォルダー
+
+Search
+検索
+
+Search films and series
+映画とシリーズを検索
+
+Search films, series and episodes  (A or Y)
+映画、シリーズ、エピソードを検索  （AかY）
+
+Season %d
+シーズン%d
+
+Season %d, episode %d
+シーズン%d 第%d話
+
+Season on the card
+シーズンはSDカード内
+
+Season: %d of %d on the card
+シーズン: %d/%d話がSDカード内
+
+Series
+シリーズ
+
+SERIES
+シリーズ
+
+Series in Favorites
+シリーズをお気に入り登録済み
+
+Server
+サーバー
+
+Server video quality
+サーバーの画質
+
+Set up the network folder in Settings first.
+先に「設定」でネットワークフォルダーを設定してください。
+
+Settings
+設定
+
+Sign in at plex.tv/link
+plex.tv/link でログイン
+
+Sign in to its server to download it.
+ダウンロードするには、そのサーバーにログインしてください。
+
+Sign in to Jellyfin
+Jellyfin にログイン
+
+Sign in to Plex
+Plex にログイン
+
+Sign in to Plex first.
+先に Plex にログインしてください。
+
+Sign in with a code
+コードでログイン
+
+Sign in with a password
+パスワードでログイン
+
+Sign out
+ログアウト
+
+Sign out first to change the server.
+サーバーを変更するには、先にログアウトしてください。
+
+Signing is only for shared folders (SMB).
+署名は共有フォルダー（SMB）だけのものです。
+
+Size
+サイズ
+
+Skip
+スキップ
+
+Skip credits
+エンディングをスキップ
+
+Skip intro
+オープニングをスキップ
+
+Skip preview
+予告をスキップ
+
+Skip recap
+あらすじをスキップ
+
+Small
+小
+
+Sound: %s
+音声: %s
+
+Sound: %s. %s
+音声: %s。%s
+
+Spanish
+スペイン語
+
+Speed
+速度
+
+Speed: %s
+速度: %s
+
+Starting...
+開始しています...
+
+Statistics
+統計情報
+
+Still asking plex.tv...
+plex.tv の応答を待っています...
+
+Still asking the network...
+ネットワークに問い合わせ中です...
+
+Still downloading: playing it streams it from the server, and its download and the others pause until you stop.
+ダウンロード中です。再生するとサーバーからストリーミングし、停止するまでこのダウンロードもほかのダウンロードも一時停止します。
+
+Stretch
+引き伸ばし
+
+Style
+スタイル
+
+Subtitle delay
+字幕の遅延
+
+Subtitles
+字幕
+
+Subtitles off
+字幕オフ
+
+Subtitles: %s
+字幕: %s
+
+Swedish
+スウェーデン語
+
+Switch Plex profile
+Plex プロフィールを切り替え
+
+Switching to %s...
+%s に切り替えています...
+
+Taken off the list.
+リストから外しました。
+
+Test the connection
+接続をテスト
+
+Testing the connection...
+接続をテストしています...
+
+Thai
+タイ語
+
+That address answers (%ld), but not as %s. Check the port and the path.
+そのアドレスは応答しました（%ld）が、%sではありません。ポートとパスを確認してください。
+
+That address answers, but it isn't %s. Check the port (usually 8096).
+そのアドレスは応答しましたが、%sではありません。ポートを確認してください（通常は8096）。
+
+That address answers, but it isn't a WebDAV folder. Check the path after the port.
+そのアドレスは応答しましたが、WebDAV フォルダーではありません。ポートのあとのパスを確認してください。
+
+That folder can't be opened.
+そのフォルダーは開けません。
+
+That folder isn't on the server.
+そのフォルダーはサーバーにありません。
+
+That folder's name is too long.
+そのフォルダーの名前が長すぎます。
+
+That isn't a network folder's address.
+ネットワークフォルダーのアドレスではありません。
+
+That isn't a network folder's address: \\PC\Videos, smb://, http://, https://, ftp://, ftps://, ftpes:// or sftp://.
+ネットワークフォルダーのアドレスではありません。\\PC\Videos、smb://、http://、https://、ftp://、ftps://、ftpes://、sftp:// のいずれかで入力してください。
+
+That isn't a server's address.
+サーバーのアドレスではありません。
+
+That password can't be used.
+そのパスワードは使えません。
+
+That place can't convert videos.
+そこでは動画を変換できません。
+
+That port may want a secure connection: write https:// before the address.
+そのポートは安全な接続が必要かもしれません。アドレスの前に https:// を付けてください。
+
+That profile is no longer in this Plex Home.
+そのプロフィールはこの Plex Home にもうありません。
+
+That shared folder isn't on the computer. Check the share's name after the computer's.
+その共有フォルダーはパソコンにありません。パソコン名のあとの共有名を確認してください。
+
+That track can't be played.
+そのトラックは再生できません。
+
+The audio output isn't available.
+音声出力を使用できません。
+
+The card needs %.1f GB more free for it.
+SDカードの空き容量があと%.1f GB必要です。
+
+The channel's own stream can't be read.
+チャンネル本来のストリームを読み込めません。
+
+The connection failed. Check the address and the network.
+接続できませんでした。アドレスとネットワークを確認してください。
+
+The connection is signed again.
+接続は再び署名されます。
+
+The connection to the server was lost.
+サーバーとの接続が切れました。
+
+The console's decoder can't play this %s video (%dx%d, 0x%x).
+本体のデコーダーでは、この%s動画（%dx%d、0x%x）を再生できません。
+
+The decoding thread can't start.
+デコード用スレッドを開始できません。
+
+The download didn't match GitHub's checksum: nothing was changed.
+ダウンロードがGitHubのチェックサムと一致しませんでした：何も変更していません。
+
+The download goes on.
+ダウンロードを続けます。
+
+The file has no video.
+このファイルには映像がありません。
+
+The keyboard couldn't open.
+キーボードを開けませんでした。
+
+The library couldn't be read.
+ライブラリーを読み込めませんでした。
+
+The library's folder name is too long for downloads.
+ライブラリーのフォルダー名が長すぎて、ダウンロードに使えません。
+
+The name in the address couldn't be found. Check it, or use the server's IP address.
+アドレスの名前が見つかりませんでした。確認するか、サーバーのIPアドレスを使ってください。
+
+The network can't be used.
+ネットワークを使用できません。
+
+The network couldn't be asked. Type the server's address under Server.
+ネットワークに問い合わせできませんでした。「サーバー」にサーバーのアドレスを入力してください。
+
+The network folder answers. At its top: folders %d, videos %d.
+ネットワークフォルダーが応答しました。最上位: フォルダー%d、動画%d。
+
+The network folder is forgotten.
+ネットワークフォルダーの登録を解除しました。
+
+The network folder's password isn't remembered: it's asked for when the folder is used.
+ネットワークフォルダーのパスワードは保存されていません。フォルダーを使うときに入力を求めます。
+
+The new version couldn't be downloaded.
+新しいバージョンをダウンロードできませんでした。
+
+The new version couldn't be written to the card: nothing was changed.
+新しいバージョンをSDカードに書き込めませんでした：何も変更していません。
+
+The password is kept on the card.
+パスワードはカードに保存されます。
+
+The password won't be kept on the card: OunceTV asks for it when the folder is used.
+パスワードはカードに保存されません。フォルダーを使うときに入力を求めます。
+
+The secure connection failed. Does the server use https on that port?
+安全な接続ができませんでした。サーバーはそのポートで https を使っていますか？
+
+the server
+サーバー
+
+The server answered %ld.
+サーバーの応答: %ld。
+
+The server can't be reached.
+サーバーに接続できません。
+
+The server can't convert this sound track.
+サーバーはこの音声トラックを変換できません。
+
+The server can't play this video here.
+サーバーはこの動画をここで再生できません。
+
+The server comes from your Plex account.
+サーバーは Plex アカウントから取得されます。
+
+The server couldn't convert this video (its log may say why).
+サーバーはこの動画を変換できませんでした（理由はサーバーのログで確認できる場合があります）。
+
+The server didn't answer in time. Is the console on the same network as the server?
+サーバーが時間内に応答しませんでした。本体はサーバーと同じネットワークにありますか？
+
+The server didn't let it be downloaded.
+サーバーがダウンロードを許可しませんでした。
+
+The server didn't start converting this sound track.
+サーバーがこの音声トラックの変換を開始しませんでした。
+
+The server didn't start converting this video.
+サーバーがこの動画の変換を開始しませんでした。
+
+The server doesn't have this video any more.
+この動画はサーバーにもうありません。
+
+The server doesn't let this user see that folder.
+このユーザーはサーバーでそのフォルダーを見る権限がありません。
+
+The server doesn't sign the connection (an old NAS, or a folder open to guests). If you trust your home network, turn on Allow without signing on this page.
+サーバーが接続に署名しません（古いNAS、またはゲストに公開されたフォルダー）。家のネットワークを信頼できるなら、このページで「署名なしを許可」をオンにしてください。
+
+The server found can't be used: type its address under Server.
+見つかったサーバーは使用できません。「サーバー」にアドレスを入力してください。
+
+The server refused that.
+サーバーに拒否されました。
+
+The server signed this console out.
+サーバーによってこの本体がログアウトされました。
+
+The server stopped converting it.
+サーバーが変換を停止しました。
+
+The server stopped sending it.
+サーバーが送信を停止しました。
+
+The server's answer can't be read.
+サーバーの応答を読み込めません。
+
+The server's certificate isn't trusted.
+サーバーの証明書は信頼されていません。
+
+The server's certificate isn't trusted. If the server has its own certificate, turn Certificate check off.
+サーバーの証明書は信頼されていません。サーバーが独自の証明書を使っている場合は、「証明書の確認」をオフにしてください。
+
+The server's conversion can't be read.
+サーバーが変換したデータを読み込めません。
+
+The shared folder couldn't be opened (%d: %s).
+共有フォルダーを開けませんでした（%d: %s）。
+
+The sound thread can't start.
+音声用スレッドを開始できません。
+
+The video can't be decoded.
+動画をデコードできません。
+
+The video can't be opened now.
+今は動画を開けません。
+
+The video can't be prepared for the decoder.
+デコーダー用に動画を準備できません。
+
+The video couldn't be loaded.
+動画を読み込めませんでした。
+
+The video decoder refused the video (0x%x).
+ビデオデコーダーが動画を受け付けませんでした（0x%x）。
+
+The video decoder stopped taking the video.
+ビデオデコーダーが動画を受け付けなくなりました。
+
+Theme
+テーマ
+
+This %s video can't be decoded.
+この%s動画はデコードできません。
+
+This is %s: A looks now
+現在は %s：Aで今すぐ確認
+
+This isn't a video OunceTV can read (MP4, MKV or WebM).
+OunceTV で読み込める動画（MP4、MKV、WebM）ではありません。
+
+This library on the server has no films or episodes OunceTV found.
+サーバーのこのライブラリーには、OunceTV が見つけられる映画やエピソードがありません。
+
+This Plex account has no other profiles.
+この Plex アカウントには他のプロフィールがありません。
+
+This Plex account has no server.
+この Plex アカウントにはサーバーがありません。
+
+This profile has no access to this Plex server.
+このプロフィールはこの Plex サーバーにアクセスできません。
+
+This profile needs its PIN.
+このプロフィールには PIN が必要です。
+
+This season is in Downloads already (+ menu).
+このシーズンはすでに「ダウンロード」にあります（+メニュー）。
+
+This video has no subtitles.
+この動画には字幕がありません。
+
+This video has one sound track.
+この動画の音声トラックは1つだけです。
+
+This video's picture format can't be shown.
+この動画の映像フォーマットは表示できません。
+
+This video's sound (%s) can't be played.
+この動画の音声（%s）は再生できません。
+
+This video's sound can't be played.
+この動画の音声は再生できません。
+
+Thumbnails
+サムネイル
+
+Too many wrong PINs. Wait a few minutes and try again.
+PIN の誤りが多すぎます。数分待ってからもう一度お試しください。
+
+Track %d
+トラック%d
+
+Tuning in...
+チャンネルに接続しています...
+
+Turkish
+トルコ語
+
+Ukrainian
+ウクライナ語
+
+Unwatched
+未視聴
+
+UP NEXT
+次のエピソード
+
+UP NEXT  ·  %d s
+次のエピソード  ·  %d秒
+
+Up to date
+最新です
+
+Update it in Brewstore.
+Brewstoreでアップデートしてください。
+
+Update the library
+ライブラリーを更新
+
+Updating the servers' libraries... %d
+サーバーのライブラリーを更新しています... %d
+
+Use this folder
+このフォルダーを使う
+
+User and password
+ユーザー名とパスワード
+
+User name (empty: none; DOMAIN\user for a domain)
+ユーザー名（空欄: なし、ドメインは DOMAIN\user）
+
+Version %s
+バージョン %s
+
+Video quality
+画質
+
+Video: %s
+映像: %s
+
+Vietnamese
+ベトナム語
+
+Volume
+音量
+
+Waiting
+待機中
+
+Waiting for the network (%s)
+ネットワークを待っています（%s）
+
+Waiting for the server...
+サーバーを待っています...
+
+Waiting to download
+ダウンロード待ち
+
+Watched
+視聴済み
+
+Watching as %s. Loading their library...
+%s として視聴中。ライブラリを読み込んでいます...
+
+Which media server?
+どのメディアサーバーですか?
+
+White
+ホワイト
+
+Who's watching?
+誰が見ますか?
+
+Without the password the network folder can't be read.
+パスワードがないとネットワークフォルダーを読めません。
+
+Wrong PIN.
+PIN が違います。
+
+Wrong user name or password.
+ユーザー名またはパスワードが違います。
+
+Yellow
+イエロー
+
+Your Emby server: sign in with its user name and password.
+Emby サーバーです。ユーザー名とパスワードでログインします。
+
+Your Jellyfin server: sign in with Quick Connect or a password.
+Jellyfin サーバーです。Quick Connect かパスワードでログインします。
+
+Your Plex account: sign in at plex.tv/link, and its server is found.
+Plex アカウントです。plex.tv/link でログインすると、サーバーが見つかります。
+
+Your Plex server doesn't answer.
+Plex サーバーが応答しません。
+
+Your server converts this format for the console.
+この形式はサーバーが本体向けに変換します。
+
+%d channels
+%d チャンネル
+
+%d IPTV channels (the list has no guide).
+IPTV チャンネル %d 件（番組表なし）。
+
+%d IPTV channels, with their guide.
+IPTV チャンネル %d 件（番組表つき）。
+
+%d IPTV channels; the guide: %s
+IPTV チャンネル %d 件。番組表: %s
+
+[A] choose  [^v] group  [B] back
+[A] 選ぶ  [^v] グループ  [B] 戻る
+
+All channels
+すべてのチャンネル
+
+An M3U list needs no user: its address is enough.
+M3U リストにユーザーは不要です。アドレスだけで使えます。
+
+An XMLTV guide's address (empty: the list's own)
+XMLTV 番組表のアドレス（空欄: リストのもの）
+
+Enter the list's address first.
+先にリストのアドレスを入力してください。
+
+Enter the server, and its user and password, first.
+先にサーバーとユーザー、パスワードを入力してください。
+
+Forget this list
+このリストを削除
+
+Groups
+グループ
+
+Guide (XMLTV)
+番組表 (XMLTV)
+
+IPTV
+IPTV
+
+List set.
+リストを設定しました。
+
+Now the server's address.
+次はサーバーのアドレスです。
+
+Testing the connection: loading the channels…
+接続をテストしています: チャンネルを読み込み中…
+
+The server says the user or password is wrong.
+サーバーによると、ユーザーまたはパスワードが違います。
+
+List type
+リストの種類
+
+Live TV comes from your Jellyfin server, or an IPTV list (Settings > IPTV).
+ライブ TV は Jellyfin サーバーか IPTV リスト（設定 > IPTV）から見られます。
+
+Load the channels
+チャンネルを読み込む
+
+Loading the channels…
+チャンネルを読み込み中…
+
+Loading…
+読み込み中…
+
+M3U list
+M3U リスト
+
+No channels in this group
+このグループにチャンネルはありません
+
+Only for Xtream
+Xtream のみ
+
+Out of memory
+メモリ不足
+
+Press Y to choose another group.
+Y で別のグループを選べます。
+
+Reading the guide…
+番組表を読み込み中…
+
+Saved: the password is only encoded on the card.
+保存しました。パスワードはカードにエンコードして保存されます（暗号化ではありません）。
+
+Server set: now its user and password.
+サーバーを設定しました。次はユーザーとパスワードです。
+
+That address isn't an M3U list.
+そのアドレスは M3U リストではありません。
+
+That channel isn't in the list any more.
+そのチャンネルはもうリストにありません。
+
+That isn't an address: it starts with http:// or https://.
+アドレスではありません。http:// か https:// で始まります。
+
+That isn't an Xtream server, or the user or password is wrong.
+Xtream サーバーではないか、ユーザーまたはパスワードが違います。
+
+The account isn't active (%s).
+アカウントが有効ではありません（%s）。
+
+The channels come in a moment.
+まもなくチャンネルが表示されます。
+
+The guide couldn't be read.
+番組表を読み込めませんでした。
+
+The guide has nothing for these channels.
+番組表にこれらのチャンネルの情報がありません。
+
+The IPTV list is forgotten.
+IPTV リストを削除しました。
+
+The list couldn't be read.
+リストを読み込めませんでした。
+
+The list's own
+リストのもの
+
+The M3U list's address: https://...
+M3U リストのアドレス: https://...
+
+The server didn't answer.
+サーバーが応答しませんでした。
+
+The server's channels couldn't be read.
+サーバーのチャンネルを読み込めませんでした。
+
+The Xtream server: http://host:port
+Xtream サーバー: http://host:port
+
+User name
+ユーザー名
+
+Xtream
+Xtream
+
+Your own M3U list or Xtream account: its channels show in Live, with their guide.
+自分の M3U リストか Xtream アカウント。チャンネルは番組表と一緒に Live に表示されます。
+
+The channel doesn't answer: it may be off the air.
+チャンネルが応答しません。放送していないのかもしれません。
+
+The channel's server certificate can't be trusted.
+チャンネルのサーバー証明書を信頼できません。
+
+The channel's secure connection failed.
+チャンネルとの安全な接続に失敗しました。
+
+The channel isn't at that address any more.
+チャンネルはもうそのアドレスにありません。
+
+The channel refuses to play here (it may play only in its country).
+このチャンネルはここでは再生できません（自国内のみかもしれません）。
+
+The channel's server answered %ld.
+チャンネルのサーバーが %ld を返しました。
+
+This channel isn't sent as HLS (.m3u8): OunceTV can't play it yet.
+このチャンネルは HLS (.m3u8) ではないため、OunceTV ではまだ再生できません。
+
+The channel's stream stopped.
+チャンネルのストリームが止まりました。
+
+The list's certificates are checked again.
+リストの証明書を再び確認します。
+
+The list's certificates aren't checked: load the channels again.
+リストの証明書を確認しません。チャンネルを読み込み直してください。
+
+This channel's stream isn't MPEG-TS or HLS: OunceTV can't play it.
+このチャンネルのストリームは MPEG-TS でも HLS でもないため、OunceTV では再生できません。
+
+Recently watched
+最近見たチャンネル
+
+Reading the channels...
+チャンネルを読み込んでいます...
+
+They come in a moment.
+まもなく表示されます。
+
+The IPTV list has none OunceTV can play (Settings > IPTV).
+IPTV リストに OunceTV で再生できるチャンネルがありません（設定 > IPTV）。
+
+There are too many favorites.
+お気に入りが多すぎます。
+
+[A] watch  [^v] channel  [<>] guide  [Y] groups  [R] favorite  [ZL][ZR] tabs
+[A] 見る  [^v] チャンネル  [<>] 番組表  [Y] グループ  [R] お気に入り  [ZL][ZR] タブ
+
+[A] watch  [^v] channel  [<>] guide  [R] favorite  [ZL][ZR] tabs  [+] menu
+[A] 見る  [^v] チャンネル  [<>] 番組表  [R] お気に入り  [ZL][ZR] タブ  [+] メニュー
+
+[A] watch  [R] favorite  [X] source  [ZL][ZR] tabs  [-] settings  [+] menu
+[A] 見る  [R] お気に入り  [X] ソース  [ZL][ZR] タブ  [-] 設定  [+] メニュー
+
+[A] open  [B] folder above  [<>] page  [ZL][ZR] tabs  [+] menu
+[A] 開く  [B] 上のフォルダー  [<>] ページ  [ZL][ZR] タブ  [+] メニュー
+
+Reading the episodes...
+エピソードを読み込んでいます...
+
+The episodes couldn't be read.
+エピソードを読み込めませんでした。
+
+The episodes are still being read.
+エピソードをまだ読み込んでいます。
+
+Addons: %d, catalogs: %d
+アドオン: %d、カタログ: %d
+
+[A] play  [^v] stream  [B] back
+[A] 再生  [^v] ストリーム  [B] 戻る
+
+A again: remove
+もう一度 A: 削除
+
+a catalog couldn't be read
+カタログを読み込めませんでした
+
+A: remove
+A: 削除
+
+Add an addon
+アドオンを追加
+
+Add an addon first.
+先にアドオンを追加してください。
+
+Addon
+アドオン
+
+Addon added: its catalogs load.
+アドオンを追加しました。カタログを読み込みます。
+
+Addons
+アドオン
+
+Asking the addons for streams...
+アドオンにストリームを問い合わせています...
+
+Choose a stream
+ストリームを選択
+
+it didn't answer
+応答がありません
+
+it must be set up on its own page first
+先にアドオン自身のページで設定する必要があります
+
+its streams couldn't be read
+ストリームを読み込めませんでした
+
+Load the catalogs
+カタログを読み込む
+
+No addon answered.
+どのアドオンも応答しませんでした。
+
+No stream OunceTV can play: torrents and outside links are left out.
+OunceTV で再生できるストリームがありません。トレントと外部リンクは除外されます。
+
+None added
+未追加
+
+Press A again to remove this addon.
+このアドオンを削除するにはもう一度 A を押してください。
+
+Stream
+ストリーム
+
+Stremio addons
+Stremio アドオン
+
+Stremio or Nuvio addons you add by address. Only their web streams play: no torrents.
+アドレスで追加する Stremio / Nuvio のアドオン。再生するのは Web ストリームのみで、トレントは扱いません。
+
+That isn't an addon's address, or it's added already.
+アドオンのアドレスではないか、すでに追加されています。
+
+that isn't an addon's manifest
+アドオンのマニフェストではありません
+
+The addon is removed.
+アドオンを削除しました。
+
+The addon's address (its manifest.json)
+アドオンのアドレス（manifest.json）
+
+the series couldn't be read
+シリーズを読み込めませんでした
+
+There are as many addons as OunceTV keeps: remove one first.
+OunceTV が保持できる数のアドオンがあります。先に 1 つ削除してください。
+
+Playing: a stream from an addon
+再生中: アドオンのストリーム
+
+Playing: from the IPTV list
+再生中: IPTV リストから
+
+The addon's stream couldn't be played: it may be gone, or not work here.
+アドオンのストリームを再生できませんでした。削除されたか、ここでは動作しない可能性があります。
+
+That address answers, but not as an SFTP server. Is the port right?
+そのアドレスは応答しますが、SFTP サーバーではありません。ポートは正しいですか？
+
+That address answers, but with neither a WebDAV folder nor a list of files. Check the path after the port.
+そのアドレスは応答しますが、WebDAV フォルダーでもファイル一覧でもありません。ポートの後のパスを確認してください。
+
+That folder isn't on the server, or this user can't see it.
+そのフォルダーはサーバーにないか、このユーザーには見えません。
+
+That video isn't on the server any more, or this user can't read it.
+その動画はもうサーバーにないか、このユーザーには読めません。
+
+The secure connection failed.
+安全な接続に失敗しました。
+
+The server doesn't offer a secure connection: use ftp:// instead.
+サーバーは安全な接続に対応していません。代わりに ftp:// を使ってください。
+
+The server doesn't offer SFTP to this user.
+サーバーはこのユーザーに SFTP を提供していません。
+
+The server's folder listing couldn't be read.
+サーバーのフォルダー一覧を読み取れませんでした。
+
+The server's key isn't the one met before: it may be another server pretending to be it. If you changed the server, set the address again in Settings.
+サーバーの鍵が以前のものと違います。別のサーバーがなりすましている可能性があります。サーバーを変えた場合は、設定でアドレスを入力し直してください。
+
+The file couldn't be read.
+ファイルを読み取れませんでした。
+
+Welcome! Where are your videos?
+ようこそ！動画はどこにありますか？
+
+A folder on the SD card
+SDカードのフォルダー
+
+A network folder (SMB, WebDAV, FTP...)
+ネットワークフォルダー（SMB、WebDAV、FTPなど）
+
+A media server (Jellyfin, Emby, Plex)
+メディアサーバー（Jellyfin、Emby、Plex）
+
+An IPTV list
+IPTVリスト
+
+Later
+あとで
+
+[A] choose  [B] later  [+] exit
+[A] 決定  [B] あとで  [+] 終了
+
+Downloads go to %s until you choose a folder.
+フォルダーを選ぶまで、ダウンロードは%sに保存されます。
+
+No other source yet: add one in Settings.
+ほかのソースはまだありません。「設定」で追加してください。
+
+Source:
+ソース：
+
+Its own
+固有の色
+
+Home style
+ホームの表示
+
+Showcase
+ショーケース
+
+Classic
+クラシック
+
+Showcase tiles
+ショーケースのタイル
+
+Mixed
+ミックス
+
+DVD covers
+DVDケース
+
+Landscape
+横長
+
+Episodes
+エピソード
+
+%d min left
+残り%d分
+
+[A] open  [Y] search  [X] source  [ZL][ZR] tabs  [-] settings  [+] menu
+[A] 開く  [Y] 検索  [X] ソース  [ZL][ZR] タブ  [-] 設定  [+] メニュー
+
+Favorite channels
+お気に入りのチャンネル
+
+NEXT
+次
+
+The guide has nothing on now for it.
+番組表に今このチャンネルの番組はありません。
+
+Watch live
+ライブで見る
+
+Always
+常に
+
+Faster 4K (slightly softer)
+4Kを高速化（少しやわらかく）
+
+Faster 4K: on (lighter deblocking)
+4K高速化: オン（デブロッキングを軽く）
+
+HDR to SDR colors
+HDRをSDRの色で
+
+Picture: %s, shown as it is
+映像: %s、そのまま表示
+
+Picture: %s, shown with SDR colors
+映像: %s、SDRの色で表示
+
+When needed
+必要なときだけ
+
+%s won't be recorded.
+%s は録画されません。
+
+[A] choose  [^v] move  [B] back
+[A] 選ぶ  [^v] 移動  [B] 戻る
+
+[A] play  [X] delete  [^v] move  [B] back to the guide
+[A] 再生  [X] 削除  [^v] 移動  [B] 番組表へ戻る
+
+[A] watch  [^v] channel  [<>] guide  [R] record  [L] recordings  [ZL][ZR] tabs  [+] menu
+[A] 視聴  [^v] チャンネル  [<>] 番組表  [R] 録画  [L] 録画一覧  [ZL][ZR] タブ  [+] メニュー
+
+[B] back to the guide
+[B] 番組表へ戻る
+
+[X] cancel  [^v] move  [B] back to the guide
+[X] 取り消し  [^v] 移動  [B] 番組表へ戻る
+
+[X] stop recording the series  [^v] move  [B] back to the guide
+[X] シリーズ録画をやめる  [^v] 移動  [B] 番組表へ戻る
+
+Asking the server...
+サーバーに問い合わせ中...
+
+Don't record this program
+この番組を録画しない
+
+Every episode
+すべてのエピソード
+
+New episodes
+新しいエピソード
+
+No program here to record.
+ここには録画できる番組がありません。
+
+No tuner free
+空きチューナーなし
+
+Nothing recorded or scheduled yet: R on a program of the guide records it.
+録画も予約もまだありません。番組表の番組で R を押すと録画します。
+
+On any channel
+どのチャンネルでも
+
+Record
+録画
+
+Record the series
+シリーズを録画
+
+Record this program
+この番組を録画
+
+RECORDED
+録画済み
+
+Recording
+録画中
+
+Recording %s now.
+%s を今録画しています。
+
+Recording deleted: %s
+録画を削除しました: %s
+
+Recording now
+録画中
+
+Recordings
+録画一覧
+
+SCHEDULED
+予約済み
+
+Scheduled
+予約済み
+
+SERIES RECORDED
+シリーズ録画
+
+Series recorded
+シリーズ録画中
+
+Stop recording the series
+シリーズ録画をやめる
+
+The series %s won't be recorded.
+シリーズ %s は録画されません。
+
+The server didn't take it. Has its Live TV a folder for recordings?
+サーバーが受け付けませんでした。ライブ TV に録画用フォルダーはありますか？
+
+The server didn't take it: look at its list again.
+サーバーが受け付けませんでした。一覧をもう一度見てください。
+
+The server records it on its own. X twice cancels it.
+サーバーが自動で録画します。X を 2 回押すと取り消します。
+
+The server will record %s.
+サーバーが %s を録画します。
+
+The server will record every episode of %s.
+サーバーが %s の全エピソードを録画します。
+
+This program can't be recorded.
+この番組は録画できません。
+
+Today
+今日
+
+Tomorrow
+明日
+
+Wait a moment: the server is still answering.
+少々お待ちください。サーバーがまだ応答中です。
+
+Will record
+録画予約
+
+Yesterday
+昨日
+
+Your user can't delete recordings on this server.
+このユーザーはこのサーバーで録画を削除できません。
+
+Your user can't record on this server (it needs Live TV management).
+このユーザーはこのサーバーで録画できません（ライブ TV の管理権限が必要です）。
+
+Stop recording
+録画を停止
+
+Recording stopped: %s. What was recorded stays in Recordings.
+録画を停止しました: %s。録画済みの部分は録画一覧に残ります。

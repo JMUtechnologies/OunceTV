@@ -1,0 +1,9 @@
+# Privacy and reporting
+
+Keep the complete `config` folder private. It can contain account tokens, playlist URLs with embedded credentials, locally saved passwords and viewing history. An encoded password can be recovered by someone who has the file.
+
+OunceTV writes `diagnostics.csv` locally. It contains timestamps, event names and numbers. The separate `ouncetv.log` can reveal titles, paths, server information or error details. Review what you share and omit addresses, credentials and identifiers. Never upload your settings or a full log to a public issue.
+
+For ordinary bugs, file an [OunceTV issue](https://github.com/JMUtechnologies/OunceTV/issues) with a minimal example using fictional data. For a security issue, use GitHub's private vulnerability reporting option if available. If it is unavailable, request a private contact without posting sensitive details or reproduction steps publicly.
+
+Keep certificate checking enabled and use trusted sources. The upstream updater is disabled in this preview. Get source updates from this repository.

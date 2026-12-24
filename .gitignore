@@ -1,0 +1,24 @@
+build/
+tests/build/
+*.nro
+*.nacp
+*.elf
+*.map
+__pycache__/
+testvideos/
+tests/*/build/
+
+# Local settings, diagnostics and media never belong in an export.
+config/
+diagnostic-reports/
+tools/local/
+*.log
+diagnostics.csv
+settings.txt
+*.m3u
+*.m3u8
+*.bak
+*.part
+.env
+.env.*
+.DS_Store
