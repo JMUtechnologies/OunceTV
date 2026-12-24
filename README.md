@@ -5,8 +5,10 @@
 <h1 align="center">OunceTV</h1>
 <p align="center">
   IPTV and media player for Nintendo Switch 2 homebrew<br>
-  <strong>1.00 · Development preview · Build from source</strong>
+  <strong>1.00 · Switch 2 development preview</strong>
 </p>
+
+**[Download OunceTV.nro](https://github.com/JMUtechnologies/OunceTV/releases/download/v1.00-preview.1/OunceTV.nro)** · [SD card ZIP](https://github.com/JMUtechnologies/OunceTV/releases/download/v1.00-preview.1/OunceTV-1.00.zip) · [Mac offline Ethernet guide](docs/offline-ethernet.md) · [Release notes](https://github.com/JMUtechnologies/OunceTV/releases/tag/v1.00-preview.1)
 
 **OunceTV** is for people with large IPTV libraries. Browse live groups, check the programme guide, pick up a series and see when an import hits a limit. Bring your own M3U playlist or Xtream account. No channels, subscriptions or account details are included.
 
@@ -22,15 +24,10 @@ Built on **[KaiVideo](https://github.com/mizuiroame/kaivideo)** by Mizuiro and c
 
 ## Get started
 
-1. With Git and Docker installed, build the player on your computer.
+1. [Download the prebuilt OunceTV.nro](https://github.com/JMUtechnologies/OunceTV/releases/download/v1.00-preview.1/OunceTV.nro). No compiler or Docker installation is required.
+2. Copy it to `sdmc:/switch/OunceTV/OunceTV.nro` and launch it with a compatible Switch 2 homebrew launcher. Keep other players in separate folders. To update OunceTV, replace just the NRO.
 
-   ```sh
-   git clone https://github.com/JMUtechnologies/OunceTV.git
-   cd OunceTV
-   ./build-ouncetv.sh
-   ```
-
-2. Copy the resulting `OunceTV.nro` to `sdmc:/switch/OunceTV/OunceTV.nro` and launch it on a Switch 2 already set up for compatible homebrew. Use a separate folder to keep other players' settings intact.
+   **Using mac2jb Offline Ethernet?** Follow the [Mac relay and OunceShell transfer guide](docs/offline-ethernet.md) before signing in. The Mac relay is optional.
 3. Open **Settings → IPTV**. Choose **M3U** and enter the list address, or choose **Xtream** and fill in the server, username and password. Choose **Load the channels**.
 4. Press **X** to switch to IPTV. Use **ZL / ZR** for tabs, **Y** for groups or categories, **A** to open an item and **R** to favorite a channel.
 
@@ -59,7 +56,7 @@ The [large-catalog test](tests/test_iptvshow.c) imports **41,000 synthetic chann
 - Some live channels can fail to open. 4K HEVC uses software decoding and can stutter or buffer. No playback speed improvement has been established against KaiVideo.
 - This build has no Mac conversion service. Multi-quality HLS playlists still use KaiVideo's variant selection, which can choose a lower-resolution stream.
 - ProsperoTV's parser checks successful M3U imports up to 8 MiB. The KaiVideo-based player and Xtream importer still handle playback and browsing. The full PS5 interface, local IPTV recording and multiview remain outside this preview.
-- The KaiVideo updater is disabled. Build a newer revision and replace the NRO to update. Keep your config folder private.
+- The KaiVideo updater is disabled. Use the [OunceTV releases page](https://github.com/JMUtechnologies/OunceTV/releases) to check for updates. Keep your config folder private.
 
 Use only sources you have permission to watch. For a bug report, include the app version, source type, codec and a short description of what happened. **Never post credentials, playlist URLs or raw logs.**
 

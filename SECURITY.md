@@ -7,3 +7,5 @@ OunceTV writes `diagnostics.csv` locally. It contains timestamps, event names an
 For ordinary bugs, file an [OunceTV issue](https://github.com/JMUtechnologies/OunceTV/issues) with a minimal example using fictional data. For a security issue, use GitHub's private vulnerability reporting option if available. If it is unavailable, request a private contact without posting sensitive details or reproduction steps publicly.
 
 Keep certificate checking enabled and use trusted sources. The upstream updater is disabled in this preview. Get source updates from this repository.
+
+The optional [offline Ethernet relay](docs/offline-ethernet.md) is for a dedicated cable. Keep the service private. It transports credentials over plain HTTP on that link. Add only origins you trust and stop the relay when it is idle.
