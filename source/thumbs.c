@@ -162,6 +162,8 @@ static uint64_t shapeMark(ThumbShape shape)
 static uint64_t pictureKey(const char *path, int64_t size, ThumbShape shape)
 {
     uint64_t key = keyOf(path, size) ^ shapeMark(shape) ^ (thumbgenIsFrame(path) ? FRAME_KEY_MARK : 0);
+    if (!strncmp(path, "http://", 7) || !strncmp(path, "https://", 8))
+        key ^= 0x14A0973FBC821AB5ull; // Refresh old channel art only.
     return key ? key : 1;
 }
 

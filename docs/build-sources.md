@@ -1,8 +1,8 @@
-# OunceTV 1.00 build sources
+# OunceTV 1.01 build sources
 
 [Build the player](building.md) · [Credits](../CREDITS.md) · [Licenses](legal.md)
 
-For the source that goes with the prebuilt `OunceTV.nro`, download **`OunceTV-1.00-source.tar.gz`** from the same [GitHub release](https://github.com/JMUtechnologies/OunceTV/releases). This release asset includes the OunceTV source, [Makefile](../Makefile), [build script](../build-ouncetv.sh), and a `dependencies/` directory containing the FFmpeg, libsmb2 and FriBidi source archives and the FriBidi package recipe. GitHub's automatic source snapshots contain only files tracked in Git.
+For the source that goes with the prebuilt `OunceTV.nro`, download **`OunceTV-1.01-source.tar.gz`** from the same [GitHub release](https://github.com/JMUtechnologies/OunceTV/releases). This release asset includes the OunceTV source, [Makefile](../Makefile), [build script](../build-ouncetv.sh), and a `dependencies/` directory containing the FFmpeg, libsmb2 and FriBidi source archives and the FriBidi package recipe. GitHub's automatic source snapshots contain only files tracked in Git.
 
 ## Libraries built for this player
 

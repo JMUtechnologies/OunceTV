@@ -1,6 +1,7 @@
 // The IPTV list (iptv.h): its Settings page, and its channels and guide
 // loaded in the background (iptvload.h) for the Live tab.
 #include "app.h"
+#include "ounce_slots.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -59,6 +60,17 @@ void appIptvStart(App *app)
     char path[APPROOT_PATH_MAX + 32];
     accountPath(path, sizeof(path));
     FILE *f = fopen(path, "rb");
+    // Slot 1 can read the existing wired account without editing its file.
+    bool inherited = false;
+    if (!f && ounceSlots[0]=='1') {
+        appConfigPath(path,sizeof(path),"use_legacy_wired_account");
+        FILE *optIn=fopen(path,"rb");
+        if(optIn) {
+            fclose(optIn);
+            f=fopen("sdmc:/switch/prosperotv/config/iptv.txt","rb");
+            inherited=f!=NULL;
+        }
+    }
     char text[4096] = "";
     if (f) {
         size_t n = fread(text, 1, sizeof(text) - 1, f);
@@ -67,6 +79,11 @@ void appIptvStart(App *app)
     }
     if (!iptvAccountRead(&g_account, text))
         memset(&g_account, 0, sizeof(g_account));
+    if (inherited) {
+        if (g_account.kind==IPTV_XTREAM && !strcmp(g_account.address,"http://192.168.2.2:8787"))
+            snprintf(g_account.address,sizeof(g_account.address),"http://192.168.2.2:8791");
+        else memset(&g_account,0,sizeof(g_account));
+    }
     memset(text, 0, sizeof(text));
     appIptvHomeStart(app);
     useNetwork();
@@ -79,7 +96,10 @@ static void save(App *app, uint64_t now)
     accountPath(path, sizeof(path));
     useNetwork();
     if (g_account.kind == IPTV_NONE) {
-        remove(path);
+        // An empty slot must remain empty even when the stable account exists.
+        FILE *empty=fopen(path,"wb");
+        if (empty) fclose(empty);
+        else appNotify(app,NOTICE_ERROR,"Could not clear this slot.",now);
         return;
     }
     FILE *f = iptvAccountWrite(&g_account, text, sizeof(text)) ? fopen(path, "wb") : NULL;
@@ -226,6 +246,20 @@ bool appIptvActivate(App *app, SettingRow row, uint64_t now)
         g_account.user[0] = '\0';
         memset(g_account.password, 0, sizeof(g_account.password));
         return true;  // Saved once an address is typed.
+    case SETTING_OUNCE_SLOTS: {
+        char value[8]={0}, file[APPROOT_PATH_MAX+32];
+        if (systemKeyboardInput("Provider, profile, folder (1-9), remote (0/1)",ounceSlots,value,sizeof(value),4)!=SYSTEM_KEYBOARD_OK) return true;
+        if (!ounceSlotsValid(value)) {
+            appShowMessage(app,"Use four digits, for example 1110. Remote is 0 off or 1 on.",now);
+            return true;
+        }
+        appConfigPath(file,sizeof(file),"ounce_slots.txt");
+        FILE *f=fopen(file,"wb");
+        bool ok=f && fwrite(value,1,4,f)==4;
+        if (f && fclose(f)) ok=false;
+        appShowMessage(app,ok?"Saved. Restart OunceTV to change slots and remote control.":"Could not save slots.",now);
+        return true;
+    }
     case SETTING_IPTV_ADDRESS: typeAddress(app, now); return true;
     case SETTING_IPTV_ACCOUNT: typeAccount(app, now); return true;
     case SETTING_IPTV_GUIDE: typeGuide(app, now); return true;
@@ -263,6 +297,9 @@ void appIptvUpdate(App *app, uint64_t now)
     XtreamCatalog catalog;
     if (!iptvLoadTake(&list, &guide, &catalog))
         return;
+    int recovered=0;
+    int covered=xmltvCoverage(guide.reader,&recovered);
+    diagnosticsEvent("guide_coverage",list.count,covered,recovered,list.count-covered);
     diagnosticsEvent("catalog", list.count, list.group_count, list.truncated, s.guide_programs);
     diagnosticsEvent("live_limits", list.truncated, list.groups_truncated, 0, 0);
     diagnosticsEvent("vod", catalog.film_count, catalog.show_count, catalog.film_group_count, catalog.show_group_count);
@@ -319,6 +356,7 @@ void appIptvFeedSettings(const App *app)
         snprintf(state, sizeof(state), T("%d channels"), app->iptv.count);
     else
         state[0] = '\0';
+    uiOunceSlots(ounceSlots);
     uiSettingsSetIptv(g_account.kind == IPTV_XTREAM ? T("Xtream") : T("M3U list"),
                       address, g_account.kind == IPTV_XTREAM ? g_account.user : NULL, g_account.guide, state,
                       !g_account.any_certificate);

@@ -21,7 +21,7 @@
 #define LIVE_WINDOW_BEFORE_S (2 * 3600)           // starting this much before the view.
 
 // A program's marks: recorded by the server's DVR, part of a series.
-enum { LIVE_TIMER = 1, LIVE_SERIES_TIMER = 2, LIVE_IS_SERIES = 4 };
+enum { LIVE_TIMER = 1, LIVE_SERIES_TIMER = 2, LIVE_IS_SERIES = 4, LIVE_TITLE_MATCH = 8 };
 
 typedef struct {
     char title[LIVE_NAME_MAX];  // "" for none.
@@ -42,6 +42,7 @@ typedef struct {
 
 typedef struct {
     LiveChannel *channels;  // By number.
+    int initials[27];       // First row plus one for #, A ... Z.
     int count, room;        // Channels, and room for them.
     LiveProgram *pool;      // The channels' programs, one channel's after another's.
     int pool_count, pool_room;

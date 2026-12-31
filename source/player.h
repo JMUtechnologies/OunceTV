@@ -117,6 +117,7 @@ bool playerSubtitlePicture(Player *p, const AssArea *area, AssPicture *out);
 // Sound tracks: the file's, in its order.
 int playerAudioTrackCount(const Player *p);
 const char *playerAudioTrackName(const Player *p, int track);
+int playerInitialChannels(const Player *p);
 int playerAudioTrack(const Player *p);  // -1 if none plays.
 // Plays track instead, from where playback is, without stopping the
 // picture (the change takes a moment; asked again meanwhile, it's ignored).

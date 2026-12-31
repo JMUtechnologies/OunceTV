@@ -11,6 +11,7 @@ static int clampInt(int v, int lo, int hi)
 
 void iptvMarksInit(IptvMarks *m)
 {
+    m->tune_count = 0;
     m->recent_count = 0;
     m->favorite_count = 0;
 }
@@ -54,6 +55,15 @@ void iptvMarksRead(IptvMarks *m, const char *text)
             else if (key == 8 && !strncmp(p, "favorite", 8) && m->favorite_count < IPTVHOME_FAVORITES_MAX &&
                      name[0] && findName(m->favorites, m->favorite_count, name) < 0)
                 keepName(m->favorites[m->favorite_count++], name);
+            else if (key > 5 && key <= 12 && !strncmp(p,"play:",5) && name[0] &&
+                     m->tune_count < IPTV_TUNES_MAX && findName(m->tuned,m->tune_count,name) < 0) {
+                char *stop;
+                unsigned long hits = strtoul(p+5,&stop,10);
+                if (stop == tab && hits && hits <= 9999999) {
+                    m->plays[m->tune_count] = (unsigned)hits;
+                    keepName(m->tuned[m->tune_count++],name);
+                }
+            }
         }
         p = end ? end + 1 : NULL;
     }
@@ -73,7 +83,18 @@ bool iptvMarksWrite(const IptvMarks *m, char *out, size_t size)
             return false;
         at += (size_t)n;
     }
+    for (int i = 0; i < m->tune_count; i++) {
+        int n = snprintf(out+at,size-at,"play:%u\t%s\n",m->plays[i],m->tuned[i]);
+        if (n < 0 || (size_t)n >= size-at) return false;
+        at += (size_t)n;
+    }
     return true;
+}
+
+unsigned iptvTuneCount(const IptvMarks *m, const char *name)
+{
+    int i = findName(m->tuned,m->tune_count,name);
+    return i < 0 ? 0 : m->plays[i];
 }
 
 void iptvMarksWatched(IptvMarks *m, const char *name)
@@ -81,6 +102,18 @@ void iptvMarksWatched(IptvMarks *m, const char *name)
     char kept[IPTV_NAME_MAX];
     if (!keepName(kept, name))
         return;
+    int slot = findName(m->tuned,m->tune_count,kept);
+    if (slot < 0) {
+        if (m->tune_count < IPTV_TUNES_MAX) slot = m->tune_count++;
+        else {
+            slot = 0;
+            for (int i = 1; i < m->tune_count; i++)
+                if (m->plays[i] < m->plays[slot]) slot = i;
+        }
+        keepName(m->tuned[slot],kept);
+        m->plays[slot] = 0;
+    }
+    if (m->plays[slot] < 9999999) m->plays[slot]++;
     int at = findName(m->recent, m->recent_count, kept);
     if (at < 0)
         at = m->recent_count < IPTVHOME_RECENT_MAX ? m->recent_count++ : IPTVHOME_RECENT_MAX - 1;

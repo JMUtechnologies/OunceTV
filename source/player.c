@@ -10,6 +10,7 @@
 #include "dav.h"
 #include "davnet.h"
 #include "hlsio.h"
+#include "tsstream.h"
 #include "jellyfin.h"
 #include "jfsync.h"
 #include "lang.h"
@@ -64,6 +65,7 @@ struct Player {
     PlaybackLoop loop;       // A-B loop (playback.h), for this video.
     int audio_delay_ms, subtitle_delay_ms;
     bool holding;            // Waiting for the picture's first frame (opening, a seek): the sound waits too.
+    bool relay_vod;          // Mac conversion. Only the Mac can seek in the underlying movie.
     bool remote;             // Read over the network (a server's file, a network folder...).
     uint64_t starved_since_ns;  // Since when the picture has had no frame while the network was behind; 0 if not.
     bool rebuffer_noted;        // A wait for the network began: where, for the log.
@@ -283,6 +285,11 @@ Player *playerOpen(const char *path, uint64_t now_ns, char *error, size_t error_
     pthread_mutex_init(&p->swap_lock, NULL);
     char why[160];
     p->audio = audioOpen(path, -1, why, sizeof(why));
+    p->relay_vod = tsStreamIsLocation(path) && tsStreamIsVod();
+    if (p->relay_vod) {
+        tsStreamVodReadersReady();
+        p->position_ns = tsStreamVodStartNs();
+    }
     p->audio_track = p->audio ? audioTrack(p->audio) : -1;
     if (p->audio)
         snprintf(p->audio_info, sizeof(p->audio_info), "%s", audioDescription(p->audio));
@@ -616,6 +623,8 @@ static bool readyToStart(Player *p, uint64_t now_ns)
         p->first_frame_ns = first;
         p->first_frame_at_ns = now_ns;
     }
+    if (p->relay_vod)
+        return tsStreamVodBuffered() || now_ns - p->first_frame_at_ns >= CUSHION_WAIT_NS;
     uint64_t most = hlsIsLive() ? LIVE_CUSHION_WAIT_NS : CUSHION_WAIT_NS;
     return !p->converted || hlsCushionReady(p->first_frame_ns) || now_ns - p->first_frame_at_ns > most;
 }
@@ -644,8 +653,10 @@ static void startFromFirstFrame(Player *p, uint64_t now_ns)
 static void watchStarving(Player *p, uint64_t now_ns)
 {
     int64_t next;
-    bool starved = p->remote && !p->converted && !p->paused && p->audio && !videoNextPts(p->video, &next) &&
-                   mediaFileWaitingForNetwork();
+    bool starved = !p->paused && p->audio &&
+                   ((p->relay_vod && tsStreamVodAheadMB() == 0) ||
+                    (p->remote && !p->converted && mediaFileWaitingForNetwork())) &&
+                   !videoNextPts(p->video, &next);
     if (!starved) {
         p->starved_since_ns = 0;
         return;
@@ -665,7 +676,8 @@ static void watchStarving(Player *p, uint64_t now_ns)
     p->first_frame_at_ns = 0;
     p->first_frame_ns = p->position_ns;
     audioSetPaused(p->audio, true);
-    audioSeek(p->audio, p->position_ns);
+    if (!p->relay_vod)
+        audioSeek(p->audio, p->position_ns);
     p->waiting_since_ns = now_ns;
 }
 
@@ -719,7 +731,7 @@ const GfxVideoFrame *playerUpdate(Player *p, uint64_t now_ns)
             p->speed = audioSpeed(p->audio);  // Normal if the one asked for couldn't be set up.
         } else if (audioFinished(p->audio)) {
             useOwnClock(p, now_ns);  // The sound ended: the picture goes on alone.
-        } else if (!p->paused && p->waiting_since_ns && now_ns - p->waiting_since_ns > AUDIO_WAIT_NS) {
+        } else if (!p->relay_vod && !p->paused && p->waiting_since_ns && now_ns - p->waiting_since_ns > AUDIO_WAIT_NS) {
             useOwnClock(p, now_ns);  // It's late: the picture goes on, and it joins when it can.
             startJoining(p);
         }
@@ -765,7 +777,7 @@ void playerSeekBy(Player *p, int64_t delta_ns, uint64_t now_ns)
         target = duration - 1000000000;  // Not past the end: a second before it.
     if (target < 0)
         target = 0;
-    if (p->converted && target < p->base_ns) {  // That part wasn't asked of the server.
+    if (p->relay_vod || (p->converted && target < p->base_ns)) {  // Reopen at the requested source time.
         p->reopen_wanted = true;
         p->reopen_at_ns = target;
         p->reopen_since_ns = now_ns;
@@ -814,7 +826,7 @@ static void startJoining(Player *p)
 
 void playerSetSpeed(Player *p, int permille, uint64_t now_ns)
 {
-    if (permille == p->speed)
+    if (p->relay_vod || permille == p->speed)
         return;
     p->switching = false;
     if (!p->holding)
@@ -990,6 +1002,8 @@ const char *playerAudioTrackName(const Player *p, int track)
         return track >= 0 && track < p->plan_audio_count ? p->plan_audio[track].name : "";
     return videoAudioTrackName(p->video, track);
 }
+
+int playerInitialChannels(const Player *p) { return audioInitialChannels(p->audio); }
 
 int playerAudioTrack(const Player *p)
 {

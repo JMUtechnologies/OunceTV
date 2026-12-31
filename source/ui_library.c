@@ -1,4 +1,6 @@
+#include "ui_tiles.h"
 #include "ui_library.h"
+#include "xtreamvod.h"
 
 #include "ui_downloads.h"
 
@@ -239,7 +241,7 @@ void uiLibDrawPicture(const uint32_t *pixels, int x, int y, int w, int h, int ra
     uiLibDrawImage(pixels, THUMB_W, THUMB_H, x, y, w, h, radius);
 }
 
-static const char *const TAB_NAMES[TAB_COUNT] = {N_("Home"), N_("Films"), N_("Series"), N_("Search"), N_("Files"),
+static const char *const TAB_NAMES[TAB_COUNT] = {N_("Home"), N_("Movies"), N_("Series"), N_("Search"), N_("Files"),
                                                  "", N_("Live TV"), N_("Downloads")};
 
 static SysInfo g_sys;
@@ -709,7 +711,9 @@ static void describe(const Library *lib, LibraryRef ref, const char **name, cons
     if (ref.is_show) {
         *name = lib->shows[ref.index].name;
         *tag = T("SERIES");
-        showLabel(&lib->shows[ref.index], below, size);
+        const LibraryShow *show = &lib->shows[ref.index];
+        if (show->count != 1 || xtreamStandInShow(lib->items[show->episodes[0]].path) < 0)
+            showLabel(show, below, size);
         return;
     }
     const LibraryItem *item = &lib->items[ref.index];
@@ -719,7 +723,7 @@ static void describe(const Library *lib, LibraryRef ref, const char **name, cons
         uiLibEpisodeLabel(item, below, size);
     } else {
         *name = item->name.title;
-        *tag = T("FILM");
+        *tag = T("MOVIE");
         if (item->name.year)
             snprintf(below, size, "%d", item->name.year);
     }
@@ -794,8 +798,8 @@ static void drawHome(const LibView *v, const Library *lib, const Home *home, con
             int x = MARGIN + (c - cols->first) * LIBVIEW_HOME_COL_PX - cols->offset;
             if (x >= GFX_WIDTH)
                 break;
-            drawRefCard(lib, resume, row->items[c], x, y + HOME_TITLE_H, HOME_CARD_W, HOME_CARD_H,
-                        r == v->home_row && c == cols->cursor, row->up_next[c] ? T("UP NEXT") : NULL);
+            drawRefCard(lib, resume, homeCard(row,c), x, y + HOME_TITLE_H, HOME_CARD_W, HOME_CARD_H,
+                        r == v->home_row && c == cols->cursor, c < HOME_ROW_ITEMS && row->up_next[c] ? T("UP NEXT") : NULL);
             int left = x < 0 ? 0 : x, right = x + HOME_CARD_W > GFX_WIDTH ? GFX_WIDTH : x + HOME_CARD_W;
             if (right > left)
                 addListHit(left, y + HOME_TITLE_H, right - left, HOME_CARD_H + 40, top, bottom, LIBHIT_HOME_CARD, r, c);
@@ -810,44 +814,63 @@ static void drawHome(const LibView *v, const Library *lib, const Home *home, con
 static int drawGridGroup(const LibView *v, int grid)
 {
     const char *group = grid < GRID_COLLECTIONS && v->iptv ? g_grid_group[grid] : NULL;
-    if (!group)
+    if (!v->iptv || grid >= GRID_COLLECTIONS)
         return GRID_Y;
-    uiDrawGroupPill(MARGIN - 4, GRID_GROUP_Y, GRID_GROUP_W, group);
+    if (group)
+        uiDrawGroupPill(MARGIN - 4, GRID_GROUP_Y, GRID_GROUP_W, group);
+    else
+        fontDraw(FONT_BOLD, 17, MARGIN, GRID_GROUP_Y + 4, grid == GRID_FILMS ? "MOVIES" : "SERIES", COLOR_ACCENT);
+    int right = GFX_WIDTH - MARGIN;
+    gfxFillRoundRect(right - 230, GRID_GROUP_Y, 230, 30, 15, COLOR_SURFACE_HI);
+    fontDrawCentered(FONT_BOLD, 15, right - 115, GRID_GROUP_Y + 15, "Search   /   click right stick", COLOR_TEXT);
+    uiLibraryAddHit(right - 230, GRID_GROUP_Y, 230, 32, LIBHIT_SEARCH_BOX, 0, 0);
     return GRID_Y + GRID_GROUP_H;
 }
 
-// Compact poster and details within the existing grid cell. Navigation and
-// touch targets remain those of the grid; no PS5 layout parity is implied.
 static void drawIptvVodCard(const Library *lib, const ResumeList *resume, LibraryRef ref,
                             int x, int y, int w, int h, bool focused)
 {
     const char *name, *tag;
     char below[200];
     describe(lib, ref, &name, &tag, below, sizeof(below));
-    gfxFillRoundRect(x, y, w, h, 12, focused ? COLOR_ACCENT : COLOR_SURFACE_HI);
-    gfxFillRoundRect(x + 2, y + 2, w - 4, h - 4, 10, COLOR_SURFACE);
-    int poster_h = h - 16, poster_w = poster_h * 2 / 3;
-    int px = x + 8, py = y + 8;
-    const uint32_t *picture = uiLibPicture(lib, ref);
+    int height = h + 40, image_h = height - 54;
+    if(focused) {
+        static int lastX=-1,lastY=-1,step;
+        if(lastX!=x || lastY!=y) { lastX=x; lastY=y; step=0; }
+        if(step<6) ++step;
+        int edge=2+step/2;
+        gfxFillRoundRect(x-edge,y-edge,w+edge*2,height+edge*2,16,COLOR_SURFACE_HI);
+        gfxFillRoundRect(x-2,y-2,w+4,height+4,14,COLOR_ACCENT);
+    }
+    gfxFillRoundRect(x, y, w, height, 12, focused ? COLOR_ACCENT : COLOR_SURFACE);
+    gfxFillRoundRect(x + 3, y + 3, w - 6, height - 6, 9, focused ? COLOR_SURFACE_HI : COLOR_SURFACE);
+    const char *art=uiLibThumbnailsOn()?uiTilePosterArt(lib,ref):NULL;
+    const uint32_t *picture=art?thumbGetPoster(art):NULL;
+    int pw=image_h*2/3;
     if (picture)
-        uiLibDrawPicture(picture, px, py, poster_w, poster_h, 7);
+        uiLibDrawImage(picture,THUMB_POSTER_W,THUMB_POSTER_H,x+(w-pw)/2,y+5,pw,image_h,7);
     else {
-        gfxFillRoundRect(px, py, poster_w, poster_h, 7, COLOR_SURFACE_HI);
-        fontDrawCentered(FONT_BOLD, 14, px + poster_w / 2.0f,
-                         py + poster_h / 2.0f, tag, COLOR_DIM);
+        gfxFillRoundRect(x + 5, y + 5, w - 10, image_h, 8, COLOR_SURFACE_HI);
+        fontDrawCentered(FONT_BOLD, 16, x + w / 2, y + image_h / 2, tag, COLOR_ACCENT);
     }
-    int tx = px + poster_w + 12, tw = x + w - 10 - tx;
-    if (tw > 0) {
-        fontDrawClipped(FONT_BOLD, 13, tx, y + 16, tw, tag, COLOR_ACCENT);
-        fontDrawClipped(FONT_BOLD, 18, tx, y + 39, tw, name, COLOR_TEXT);
-        if (below[0]) fontDrawClipped(FONT_REGULAR, 15, tx, y + 66, tw, below, COLOR_DIM);
-        double progress = ref.is_show ? -1 : uiLibWatched(lib, resume, ref.index);
-        if (progress >= 0) {
-            int done = (int)(tw * (progress > 1 ? 1 : progress));
-            gfxFillRoundRect(tx, y + h - 20, tw, 4, 2, COLOR_TRACK);
-            if (done > 0) gfxFillRoundRect(tx, y + h - 20, done, 4, 2, COLOR_ACCENT);
-        }
+    const LibraryItem *it=&lib->items[ref.is_show?lib->shows[ref.index].episodes[0]:ref.index];
+    snprintf(below,sizeof(below),"%s%s",it->uhd?"4K ":"",it->hdr?"HDR":"");
+    if (it->rating) snprintf(below+strlen(below),sizeof(below)-strlen(below)," %d.%d",it->rating/10,it->rating%10);
+    if (!*below && it->name.year) snprintf(below,sizeof(below),"%d",it->name.year);
+    if (below[0]) {
+        int width = fontTextWidth(FONT_REGULAR, 13, below) + 18;
+        if (width > w - 24) width = w - 24;
+        gfxFillRoundRect(x + 12, y + 12, width, 23, 7, COLOR_BG);
+        fontDrawClipped(FONT_REGULAR, 13, x + 21, y + 16, width - 16, below, COLOR_TEXT);
     }
+    double progress = ref.is_show ? -1 : uiLibWatched(lib, resume, ref.index);
+    if (progress > 0) {
+        int done = (int)((w - 10) * (progress > 1 ? 1 : progress));
+        gfxFillRect(x + 5, y + image_h + 1, w - 10, 4, COLOR_TRACK);
+        if (done) gfxFillRect(x + 5, y + image_h + 1, done, 4, COLOR_ACCENT);
+    }
+    uiLibDrawWrapped(FONT_BOLD, 16, x + 11, y + image_h + 10, w - 22, 19, 2, name,
+                     focused ? COLOR_ACCENT : COLOR_TEXT);
 }
 
 static void drawGrid(const LibView *v, int grid, const Library *lib, const ResumeList *resume)
@@ -855,24 +878,34 @@ static void drawGrid(const LibView *v, int grid, const Library *lib, const Resum
     int count = libviewGridCount(v, lib, grid);
     const Scroll *s = &v->grid[grid];
     int grid_y = drawGridGroup(v, grid);
-    int first = s->first * LIBVIEW_COLS, top = grid_y - CLIP_ABOVE;
-    gfxSetClip(0, top, GFX_WIDTH, GFX_HEIGHT - top);
+    bool portrait=v->iptv && grid<GRID_COLLECTIONS;
+    int cols=browseCols(v,grid), visible=browseRows(v,grid), pitch=browseHeight(v,grid);
+    int width=(GFX_WIDTH-2*MARGIN-(cols-1)*GAP)/cols, height=portrait?219:GRID_CARD_H;
+    if (portrait) {
+        int initial=count ? libviewInitial(v,lib,grid,s->cursor) : 0;
+        char label[110];
+        snprintf(label,sizeof(label),"%c    %d / %d     •     Right stick  A–Z     •     L stick  Filters",initial?'A'+initial-1:'#',count?s->cursor+1:0,count);
+        fontDrawClipped(FONT_BOLD,15,MARGIN+354,82,574,label,COLOR_DIM);
+        if (!count) fontDrawCentered(FONT_BOLD,20,640,345,"No matches. Click the left stick to change filters.",COLOR_DIM);
+    }
+    int first = s->first * cols, top = grid_y - CLIP_ABOVE;
+    gfxSetClip(0, top, GFX_WIDTH, UI_FOOTER_Y - top);
     // A row more than fit, cut by the screen's bottom: there's more (two between rows).
-    for (int i = first; i < count && i < first + (LIBVIEW_GRID_ROWS + 2) * LIBVIEW_COLS; i++) {
-        int col = i % LIBVIEW_COLS, row = (i - first) / LIBVIEW_COLS;
-        int x = MARGIN + col * (GRID_CARD_W + GAP), y = grid_y + row * GRID_ROW_H - s->offset;
-        if (y >= GFX_HEIGHT)
+    for (int i = first; i < count && i < first + (visible + 2) * cols; i++) {
+        int col = i % cols, row = (i - first) / cols;
+        int x = MARGIN + col * (width + GAP), y = grid_y + row * pitch - s->offset;
+        if (y >= UI_FOOTER_Y)
             break;
         LibraryRef ref = libviewGridRef(v, lib, grid, i);
         if (v->iptv && (grid == GRID_FILMS || grid == GRID_SERIES))
-            drawIptvVodCard(lib, resume, ref, x, y, GRID_CARD_W, GRID_CARD_H, i == s->cursor);
+            drawIptvVodCard(lib, resume, ref, x, y, width, height, i == s->cursor);
         else
-            drawRefCard(lib, resume, ref, x, y, GRID_CARD_W, GRID_CARD_H, i == s->cursor, NULL);
-        addListHit(x, y, GRID_CARD_W, GRID_CARD_H + 40, top, GFX_HEIGHT, LIBHIT_GRID_CARD, i, 0);
+            drawRefCard(lib, resume, ref, x, y, width, height, i == s->cursor, NULL);
+        addListHit(x, y, width, height + 40, top, UI_FOOTER_Y, LIBHIT_GRID_CARD, i, 0);
     }
     gfxResetClip();
-    int rows = (count + LIBVIEW_COLS - 1) / LIBVIEW_COLS;
-    drawScrollbar(grid_y, LIBVIEW_GRID_ROWS * GRID_ROW_H - 20, s->first, s->offset, GRID_ROW_H, LIBVIEW_GRID_ROWS,
+    int rows = (count + cols - 1) / cols;
+    drawScrollbar(grid_y, visible * pitch - 20, s->first, s->offset, pitch, visible,
                   rows);
 }
 
@@ -911,11 +944,12 @@ static void drawListRow(int y, bool focused, const char *number, const char *tit
         right -= 2 * CHECK_R + 16;
     }
     int detail_w = detail && detail[0] ? fontTextWidth(FONT_REGULAR, 17, detail) : 0;
+    if (detail_w > (right - x) / 3) detail_w = (right - x) / 3;
     int title_w = right - x - (detail_w ? detail_w + 24 : 0);
     fontDrawClipped(FONT_BOLD, 21, x, y + (LIST_ROW_H - 30) / 2, title_w, title,
                     watched_mark == 1 && !focused ? COLOR_DIM : COLOR_TEXT);
     if (detail_w)
-        fontDrawMiddle(FONT_REGULAR, 17, right - detail_w, y + LIST_ROW_H / 2.0f, detail, COLOR_DIM);
+        fontDrawClipped(FONT_REGULAR, 17, right - detail_w, y + (LIST_ROW_H - 22) / 2, detail_w, detail, COLOR_DIM);
     if (progress >= 0) {
         int bar_w = title_w < 220 ? title_w : 220, done = (int)(bar_w * progress);
         gfxFillRoundRect(x, y + LIST_ROW_H - 12, bar_w, 4, 2, COLOR_TRACK);
@@ -1022,9 +1056,15 @@ static void drawSearch(const LibView *v, const Library *lib, const ResumeList *r
     gfxFillRoundRect(MARGIN, SEARCH_BOX_Y, w, SEARCH_BOX_H, SEARCH_BOX_H / 2, COLOR_SURFACE_HI);
     drawSearchIcon(MARGIN + 22, SEARCH_BOX_Y + 16, COLOR_DIM);
     bool typed = v->query[0] != '\0';
-    fontDrawClipped(FONT_REGULAR, 21, MARGIN + 62, SEARCH_BOX_Y + 13, w - 90,
-                    typed ? v->query : T("Search films, series and episodes  (A or Y)"),
+    fontDrawClipped(FONT_REGULAR, 21, MARGIN + 62, SEARCH_BOX_Y + 13, w - 290,
+                    typed ? v->query : T("Search movies, series and episodes  (A or Y)"),
                     typed ? COLOR_TEXT : COLOR_FAINT);
+    if (typed) {
+        char position[64];
+        snprintf(position, sizeof(position), "%d / %d%s", v->result_count ? v->results_scroll.cursor + 1 : 0,
+                 v->result_count, v->result_count == LIBVIEW_RESULTS ? "  (limit)" : "");
+        fontDrawCentered(FONT_BOLD, 16, MARGIN + w - 112, SEARCH_BOX_Y + SEARCH_BOX_H / 2, position, COLOR_ACCENT);
+    }
     uiLibraryAddHit(MARGIN, SEARCH_BOX_Y - 6, w, SEARCH_BOX_H + 12, LIBHIT_SEARCH_BOX, 0, 0);
     if (!typed)
         return;
@@ -1047,7 +1087,9 @@ static void drawSearch(const LibView *v, const Library *lib, const ResumeList *r
             snprintf(title, sizeof(title), "%s", below);
         else
             snprintf(title, sizeof(title), "%s", name);
-        const char *detail = episode ? name : below;
+        char metadata[320];
+        snprintf(metadata, sizeof(metadata), "%s%s%s", tag, below[0] ? "   " : "", below);
+        const char *detail = episode ? name : metadata;
         int y = SEARCH_LIST_Y + (i - s->first) * LIST_ROW_H - s->offset;
         drawListRow(y, i == s->cursor, NULL, title, detail, ref.is_show ? -1 : uiLibWatched(lib, resume, ref.index),
                     uiLibPicture(lib, ref), !ref.is_show && uiLibSeen(lib, ref.index) ? 1 : -1,
@@ -1072,7 +1114,7 @@ void uiDrawLibrary(const LibView *v, const Library *lib, const Home *home, const
     gfxSetClip(0, UI_TAB_BAR_H, GFX_WIDTH, UI_FOOTER_Y - UI_TAB_BAR_H);
     if (!folder_set) {
         drawCentered(T("Choose the folder with your videos"),
-                     T("OunceTV finds the films and series in it and its folders: - or Settings > Library folder."));
+                     T("OunceTV finds the movies and series in it and its folders: - or Settings > Library folder."));
     } else if (v->show >= 0 && (size_t)v->show < lib->show_count) {
         drawShow(v, lib, resume);
     } else if (v->tab == TAB_SEARCH) {
@@ -1087,11 +1129,11 @@ void uiDrawLibrary(const LibView *v, const Library *lib, const Home *home, const
     } else if (v->tab == TAB_HOME) {
         drawHome(v, lib, home, resume);
     } else if (v->tab == TAB_FILMS && lib->film_count == 0) {
-        drawCentered(T("No films"), T("Every video here is an episode of a series."));
+        drawCentered(T("No movies"), T("Every video here is an episode of a series."));
     } else if (v->tab == TAB_SERIES && lib->show_count == 0) {
         drawCentered(T("No series"), T("Episodes are found by names like \"Show S01E02\"."));
     } else if (v->tab == TAB_COLLECTION && libviewGridCount(v, lib, libviewGrid(v)) == 0) {
-        drawCentered(T("Nothing here yet"), T("This library on the server has no films or episodes OunceTV found."));
+        drawCentered(T("Nothing here yet"), T("This library on the server has no movies or episodes OunceTV found."));
     } else if (libviewGrid(v) >= 0) {
         drawGrid(v, libviewGrid(v), lib, resume);
     }

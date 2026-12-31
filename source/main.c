@@ -47,6 +47,7 @@
 #include "ui.h"
 #include "util.h"
 
+#define OLD_CONFIG_FOLDER "sdmc:/config/kaivideo"  // Before files went next to the NRO.
 #define OVERLAY_NS 3000000000ull     // How long the player's bar stays after a press.
 #define NOTE_NS 3000000000ull        // How long "Subtitles: English" shows.
 #define SUBTITLE_UNSAID (-2)         // Opening: no picture subtitle said; the one chosen before, if any.
@@ -65,12 +66,15 @@
 
 static FILE *g_log;
 // OunceTV's own files, next to its NRO (approot.h): settings.txt,
-// resume.txt, watched.txt, tracks.txt and ouncetv.log.
+// resume.txt, watched.txt, tracks.txt and kaivideo.log.
+#include "ounce_slots.h"
+char ounceSlots[5] = "1110";
 static char g_folder[APPROOT_PATH_MAX];
 
 void appConfigPath(char *out, size_t size, const char *name)
 {
-    snprintf(out, size, "%s/%s", g_folder, name);
+    int prefix=snprintf(out,size,"%s/",g_folder);
+    if (prefix>=0 && (size_t)prefix<size) ounceFileName(out+prefix,size-prefix,name,ounceSlots);
 }
 
 void appLog(const char *fmt, ...)
@@ -326,7 +330,7 @@ static bool openIptv(App *app, char *path, size_t size)
     }
     long long bitrate = settingQualityBitrate(&app->config);
     // An address with .m3u8 is HLS first; the rest, a stream sent as it is (MPEG-TS) first. Each falls back on the other.
-    bool hls_first = strstr(app->open_url, ".m3u8") != NULL;
+    bool hls_first = xtreamPlayback(app->playing_path) == XT_PLAY_PLAYLIST || strstr(app->open_url, ".m3u8") != NULL;
     TsStart ts = TS_PLAYLIST;
     if (!hls_first) {
         ts = tsStreamStart(app->open_url, app->open_any_certificate, &app->open_headers, &app->open_cancelled,
@@ -364,6 +368,48 @@ static bool playingStream(const App *app)
     return jfIsRemoteLocation(app->playing_path) && !app->open_copy[0];
 }
 
+// Open a single, finite transport stream, keeping the Xtream identifier for
+// history and controls. Original playback remains available when the Mac is off.
+static Player *openRelayMovie(App *app)
+{
+    char url[1024];
+    if (!xtreamVodRelayRequest(app->playing_path, app->open_start_ns, url, sizeof(url)))
+        return NULL;
+    char error[160] = "";
+    TsStart result = tsStreamStartVod(url, app->open_start_ns, app->open_duration_ns,
+                                      &app->open_cancelled, error, sizeof(error));
+    memset(url, 0, sizeof(url));
+    Player *player = NULL;
+    if (result == TS_STARTED && !app->open_cancelled)
+        player = playerOpen(TS_LOCATION, nowNs(), error, sizeof(error));
+    if (!player) {
+        tsStreamStop();
+        app->relay_fallback = !app->open_cancelled;
+    }
+    return player;
+}
+
+// Restrict conversion to the existing wired relay and Xtream live route.
+static Player *retryLiveOnMac(App *app)
+{
+    static const char base[] = "http://192.168.2.2:8791";
+    if (strncmp(app->open_url, "http://192.168.2.2:8791/live/", sizeof(base)-1+6))
+        return NULL;
+    char url[IPTV_URL_MAX + 32], error[160] = "";
+    int n = snprintf(url, sizeof(url), "%s/__compat%s", base, app->open_url+sizeof(base)-1);
+    if (n < 0 || (size_t)n >= sizeof(url)) return NULL;
+    hlsStop();
+    hlsStopAudio();
+    tsStreamStop();
+    TsStart result = tsStreamStart(url, false, NULL, &app->open_cancelled, error, sizeof(error));
+    memset(url, 0, sizeof(url));
+    Player *player = NULL;
+    if (result == TS_STARTED && !app->open_cancelled)
+        player = playerOpen(TS_LOCATION, nowNs(), error, sizeof(error));
+    if (!player) tsStreamStop();
+    return player;
+}
+
 static void *openThread(void *arg)
 {
     App *app = arg;
@@ -375,10 +421,17 @@ static void *openThread(void *arg)
     app->next_audio_plus1 = 0;
     app->next_subtitle_set = false;
     videoSetPlayback(app->config.faster_4k, app->config.hdr_to_sdr);
-    bool iptv = iptvIsLocation(app->playing_path) || (stremioIsLocation(app->playing_path) && app->open_url[0]);
+    bool movie = xtreamIsLocation(app->playing_path) && !app->open_copy[0];
+    bool playlist = movie && xtreamPlayback(app->playing_path) == XT_PLAY_PLAYLIST;
+    if (playlist) {
+        app->open_any_certificate = xtreamVodAnyCertificate();
+        if (!xtreamVodStreamRequest(app->playing_path, app->open_url, sizeof(app->open_url), NULL, 0))
+            app->open_url[0] = 0;
+    }
+    bool iptv = !strcmp(app->playing_path,"ounce:bridge") || playlist || iptvIsLocation(app->playing_path) || (stremioIsLocation(app->playing_path) && app->open_url[0]);
     app->playing_live_stream = false;
     bool iptv_opened = iptv && openIptv(app, path, sizeof(path));
-    if (iptv_opened && stremioIsLocation(app->playing_path)) {
+    if (iptv_opened && (stremioIsLocation(app->playing_path) || !strcmp(app->playing_path,"ounce:bridge"))) {
         // An addon's live .m3u8 (no end in its list) or a stream sent as it is: live, as a channel.
         app->playing_live_stream = !strcmp(path, TS_LOCATION) || (!strcmp(path, HLS_LOCATION) && hlsIsLive());
         if (app->playing_live_stream)
@@ -392,8 +445,70 @@ static void *openThread(void *arg)
         }
     }
     else if (!remote || prepareRemote(app, audio_index, subtitle_index, true, path, sizeof(path))) {
-        if (!app->open_cancelled)
+        if (app->open_relay)
+            app->open_result = openRelayMovie(app);
+        if (!app->open_result && !app->open_cancelled)
             app->open_result = playerOpen(path, nowNs(), app->open_error, sizeof(app->open_error));
+    }
+    // A direct VOD may open successfully even with no usable sound. Only retry
+    // supported wired sources. Fall back to the original if conversion fails.
+    if (movie && !playlist && !app->open_relay && app->open_result &&
+        app->config.iptv_relay_convert==RELAY_AUTO && audioSystemReady() && !app->open_cancelled &&
+        (playerAudioTrack(app->open_result)<0 || playerInitialChannels(app->open_result)>2)) {
+        char probe[1024];
+        bool available=xtreamVodRelayRequest(app->playing_path,app->open_start_ns,probe,sizeof(probe));
+        memset(probe,0,sizeof(probe));
+        if (available) {
+            int inputChannels=playerInitialChannels(app->open_result);
+            playerClose(app->open_result);
+            app->open_relay=true;
+            app->open_result=openRelayMovie(app);
+            if (app->open_result && playerAudioTrack(app->open_result)<0) {
+                playerClose(app->open_result);
+                app->open_result=NULL;
+                tsStreamStop();
+            }
+            diagnosticsEvent("vod_audio_retry",inputChannels,app->open_result!=NULL,
+                             app->open_result ? playerInitialChannels(app->open_result) : 0,0);
+            if (!app->open_result && !app->open_cancelled) {
+                app->relay_fallback=true;
+                app->open_result=playerOpen(path,nowNs(),app->open_error,sizeof(app->open_error));
+            }
+        }
+    }
+    bool audioRetry = app->open_result &&
+        (playerAudioTrack(app->open_result)<0 || playerInitialChannels(app->open_result)>2) &&
+        audioSystemReady() && !app->open_cancelled && app->config.iptv_relay_convert!=RELAY_ORIGINAL &&
+        iptvIsLocation(app->playing_path) &&
+        !strncmp(app->open_url,"http://192.168.2.2:8791/live/",sizeof("http://192.168.2.2:8791/live/")-1);
+    if (audioRetry) {
+        int inputChannels=playerInitialChannels(app->open_result);
+        playerClose(app->open_result);
+        app->open_result=retryLiveOnMac(app);
+        if (app->open_result && playerAudioTrack(app->open_result)<0) {
+            playerClose(app->open_result);
+            app->open_result=NULL;
+            tsStreamStop();
+        }
+        diagnosticsEvent("live_audio_retry",inputChannels,app->open_result!=NULL,
+                         app->open_result ? playerInitialChannels(app->open_result) : 0,0);
+        if (!app->open_result && !app->open_cancelled) {
+            // Keep direct video available even if the relay cannot convert this station.
+            app->open_error[0]=0;
+            if (openIptv(app,path,sizeof(path)) && !app->open_cancelled)
+                app->open_result=playerOpen(path,nowNs(),app->open_error,sizeof(app->open_error));
+        }
+        if (app->open_result) app->open_error[0]=0;
+    }
+    if (!audioRetry && !app->open_result && !app->open_cancelled && app->config.iptv_relay_convert != RELAY_ORIGINAL) {
+        if (movie && !playlist && !app->open_relay) {
+            app->open_relay = true;
+            app->open_result = openRelayMovie(app);
+            app->relay_fallback = false; // The original was already tried.
+        } else if (iptvIsLocation(app->playing_path)) {
+            app->open_result = retryLiveOnMac(app);
+        }
+        if (app->open_result) app->open_error[0] = 0;
     }
     if (!app->open_result && app->open_plan.source_url[0] && !app->open_cancelled) {
         // The channel's own stream opened but won't play here: the server converts it.
@@ -446,8 +561,11 @@ bool appStartVideo(App *app, const char *path, const char *name, uint64_t now)
     snprintf(app->playing_name, sizeof(app->playing_name), "%s", name);
     snprintf(app->playing_path, sizeof(app->playing_path), "%s", path);
     const char *copy = jfIsRemoteLocation(path) ? appPlayableCopy(app, path) : NULL;
+    if (!audioSystemReady()) audioSystemInit();
     int iptv = iptvLocationIndex(path);  // An IPTV channel: its stream, for the opening thread.
     snprintf(app->open_url, sizeof(app->open_url), "%s", iptv >= 0 && iptv < app->iptv.count ? app->iptv.channels[iptv].url : "");
+    if (!strcmp(path,"ounce:bridge"))
+        snprintf(app->open_url,sizeof(app->open_url),"http://192.168.2.2:8791/__ounce/current.m3u8");
     memset(&app->open_headers, 0, sizeof(app->open_headers));
     if (iptv >= 0 && iptv < app->iptv.count)
         app->open_headers = app->iptv.channels[iptv].headers;
@@ -472,6 +590,23 @@ bool appStartVideo(App *app, const char *path, const char *name, uint64_t now)
         app->open_start_ns = 0;
     int item = libraryFind(&app->library, path);
     int show = item >= 0 ? app->library.items[item].show : -1;
+    app->open_duration_ns = item >= 0 ? app->library.items[item].runtime_ns : 0;
+    if (app->open_duration_ns <= app->open_start_ns)
+        app->open_duration_ns = 0;
+    app->relay_fallback = false;
+    app->open_relay = false;
+    if (xtreamIsLocation(path) && !app->open_copy[0]) {
+        int group = item >= 0 ? app->library.items[item].group : -1;
+        int count = show >= 0 ? app->xtream.show_group_count : app->xtream.film_group_count;
+        const IptvGroup *groups = show >= 0 ? app->xtream.show_groups : app->xtream.film_groups;
+        bool uhd = xtreamTitleIsUhd(app->playing_name) ||
+                   (show >= 0 && xtreamTitleIsUhd(app->library.shows[show].name)) ||
+                   (groups && group >= 0 && group < count && xtreamTitleIsUhd(groups[group].name));
+        XtPlayback format = xtreamPlayback(path);
+        app->open_relay = format != XT_PLAY_PLAYLIST &&
+                          (app->config.iptv_relay_convert == RELAY_ALWAYS ||
+                           (app->config.iptv_relay_convert == RELAY_AUTO && (uhd || format == XT_PLAY_CONVERT)));
+    }
     const char *sound = NULL, *subs = NULL;
     if (jfIsRemoteLocation(path) && trackPrefsFind(&app->tracks, path, show >= 0 ? app->library.shows[show].name : NULL,
                                              &sound, &subs)) {
@@ -498,6 +633,9 @@ static void beginPlaying(App *app, uint64_t now)
     app->hud_hidden = false;
     app->bar_note[0] = '\0';
     menuClose(&app->menu);
+    bool mac = tsStreamIsVod();
+    if (mac)
+        app->speed_index = PLAYBACK_SPEED_NORMAL;
     playerSetSpeed(app->player, playbackSpeedPermille(app->speed_index), now);
     playerSetVolume(app->player, app->volume);
     playerSetAspect(app->player, app->aspect);
@@ -515,7 +653,11 @@ static void beginPlaying(App *app, uint64_t now)
     } else if (app->open_copy[0]) {
         jfSyncSetPlayback("", false, NULL);  // Read from the card: the reports say it's played as it is.
     }
-    if (open_at > 0) {
+    if (mac) {
+        // FFmpeg on the Mac has already sought. Seeking this pipe would reopen forever.
+        snprintf(app->bar_note, sizeof(app->bar_note), "%s", T("Mac playback · H.264 up to 1080p · stereo"));
+        app->bar_note_until = now + OVERLAY_NS;
+    } else if (open_at > 0) {
         playerSeekTo(app->player, open_at, now);
     } else if (!from_start && resumeFind(&app->resume, path, &resume_at, NULL)) {
         // Where it was left: go on from there, and say how to start over.
@@ -526,12 +668,20 @@ static void beginPlaying(App *app, uint64_t now)
         app->bar_note_until = now + OVERLAY_NS + 2000000000ull;
     }
     appLog("%s: %s; %s", path, playerVideoInfo(app->player), playerAudioInfo(app->player));
+    if (app->relay_fallback)
+        appNotify(app, NOTICE_INFO, T("Mac conversion unavailable. Playing the original."), now);
     app->stats = (StatsWindow){0};
     diagnosticsEvent("play_started", iptvIsLocation(path) || xtreamIsLocation(path),
-                     (int)((now - app->open_asked) / 1000000ull), 0, 0);
+                     (int)((now - app->open_asked) / 1000000ull), mac, app->relay_fallback);
     int diagnostic_width = 0, diagnostic_height = 0;
     double diagnostic_aspect = 0;
     playerSize(app->player, &diagnostic_width, &diagnostic_height, &diagnostic_aspect);
+    diagnosticsEvent("audio_open",audioSystemReady(),playerAudioTrackCount(app->player),
+                     playerAudioTrack(app->player),playerVolume(app->player));
+    if (playerAudioTrack(app->player)<0) {
+        snprintf(app->bar_note,sizeof(app->bar_note),"%s",playerAudioInfo(app->player));
+        app->bar_note_until=now+OVERLAY_NS+3000000000ull;
+    }
     diagnosticsEvent("play_dimensions", diagnostic_width, diagnostic_height, 0, 0);
     appLog("  opened in %.1f s", (now - app->open_asked) / 1e9);
     if (iptvIsLocation(path))
@@ -585,7 +735,7 @@ static void finishOpening(App *app, uint64_t now)
         thumbsPause(false);
         appLog("%s: %s", app->playing_path, app->open_error);
         diagnosticsEvent("play_failed", iptvIsLocation(app->playing_path) || xtreamIsLocation(app->playing_path),
-                         app->open_cancelled, 0, 0);
+                         app->open_cancelled, app->open_relay, app->relay_fallback);
         if (!app->open_cancelled)
             appNotify(app, NOTICE_ERROR, app->open_error[0] ? app->open_error : T("The video couldn't be loaded."), now);
     }
@@ -761,6 +911,11 @@ static void reopenIfAsked(App *app, uint64_t now)
 {
     int audio, picture;
     int64_t at;
+    if (tsStreamIsVod()) {
+        if (playerTakeReopen(app->player, now, &at))
+            reopenVideo(app, -1, -1, at, now);
+        return;
+    }
     if (!playingStream(app))
         return;
     if (playerTakeAudioRestart(app->player, &audio)) {
@@ -824,6 +979,10 @@ static void openMenu(App *app, UiMenuKind kind, uint64_t now)
 static void stepPlaybackOption(App *app, PlaybackOption option, int delta, uint64_t now)
 {
     Player *p = app->player;
+    if (tsStreamIsVod() && (option == PLAYBACK_OPT_SPEED || option == PLAYBACK_OPT_LOOP)) {
+        appNotify(app, NOTICE_INFO, T("Choose Original in IPTV settings for speed and loop controls."), now);
+        return;
+    }
     if (option == PLAYBACK_OPT_SPEED) {
         app->speed_index = playbackSpeedStep(app->speed_index, delta);
         playerSetSpeed(p, playbackSpeedPermille(app->speed_index), now);
@@ -1142,7 +1301,7 @@ static bool watchForStall(App *app, uint64_t now)
         if (xtreamIsLocation(app->playing_path) || iptvIsLocation(app->playing_path)) {
             VideoStats frames = playerStats(app->player);
             diagnosticsEvent("play_stall", (int)(pos / 1000000000ll), (int)frames.shown,
-                             (int)frames.dropped, 0);
+                             (int)frames.dropped, tsStreamIsVod());
         }
         logged = true;
     }
@@ -1207,7 +1366,7 @@ static void drawPlayer(App *app, const GfxVideoFrame *frame, uint64_t now)
                       T("Tuning in..."));  // Live TV waits once at the start, a moment behind the edge.
     else if (waiting)
         uiDrawSpinner(GFX_WIDTH / 2.0f, GFX_HEIGHT / 2.0f, spinnerAngle(now));
-    else if (stalled && playingStream(app))
+    else if (stalled && (playingStream(app) || tsStreamIsVod()))
         uiDrawWaiting(spinnerAngle(now), T("Waiting for the server..."));
     char error[160];
     if (playerTakeAudioError(app->player, error, sizeof(error))) {  // A track that can't be played.
@@ -1267,15 +1426,24 @@ int main(int argc, char **argv)
     PadState pad;
     padInitializeDefault(&pad);
     hidInitializeTouchScreen();
-    // Keep the public build's settings separate from other players.
-    appRootFolder(argc > 0 ? argv[0] : NULL, "OunceTV", g_folder, sizeof(g_folder));
+    // Keep the promoted profile separate from legacy settings.
+    bool next_to_nro = appRootFolder(argc > 0 ? argv[0] : NULL, "ouncetv", g_folder, sizeof(g_folder));
     appRootMakeFolder(g_folder);
-    diagnosticsSessionStart(1, 0, 0);
+    char slotPath[APPROOT_PATH_MAX+32], code[6]={0};
+    appConfigPath(slotPath,sizeof(slotPath),"ounce_slots.txt");
+    FILE *selection=fopen(slotPath,"rb");
+    if (selection) {
+        if (fread(code,1,5,selection)==4 && ounceSlotsValid(code)) memcpy(ounceSlots,code,5);
+        fclose(selection);
+    }
+    diagnosticsSessionStart(1, 1, 0);
+    int moved = 0; // Keep this app's configuration separate from KaiVideo.
+    (void)next_to_nro;
     char path[APPROOT_PATH_MAX + 32];
-    appConfigPath(path, sizeof(path), "ouncetv.log");
+    appConfigPath(path, sizeof(path), "kaivideo.log");
     g_log = fopen(path, "w");
     av_log_set_callback(ffmpegLog);
-    appLog("Files in %s", g_folder);
+    appLog("Files in %s%s", g_folder, moved ? " (copied from " OLD_CONFIG_FOLDER ")" : "");
     if (!gfxInit() || !fontInit()) {
         appLog("The GPU or the fonts couldn't start.");
         if (g_log)
@@ -1309,6 +1477,7 @@ int main(int argc, char **argv)
     sysinfoInit();
     appSettingsStart(&app);
     appNetworkStart(&app);  // After the language: Files names the folder in it.
+    if (ounceSlots[3]=='1') ounceBridgeStart();
     appIptvStart(&app);  // Its channels for Live, loaded in the background.
     appStremioStart(&app);  // The addons' catalogs, loaded in the background.
     appDownloadsStart(&app);  // Before the library: the card's downloads take their servers' names.
@@ -1324,6 +1493,7 @@ int main(int argc, char **argv)
         uint64_t now = nowNs();
         uint64_t pressed = inputRepeatUpdate(&repeat, padGetButtonsDown(&pad), padGetButtons(&pad), now);
         TouchEvent t = readTouch(&touch, now);
+        pressed |= ounceBridgeInput(&app,now,pressed || t.type != TOUCH_NONE);
         appLibraryUpdate(&app);
         appJellyfinUpdate(&app, now);
         appNetworkUpdate(&app, now);
@@ -1444,6 +1614,7 @@ int main(int argc, char **argv)
     EXIT_STEP("video stopped");
     appletSetMediaPlaybackState(false);
     appSaveSettings(&app);
+    ounceBridgeStop();
     appIptvExit(&app);  // A load under way stops.
     appStremioExit(&app);
     appLiveExit(&app);

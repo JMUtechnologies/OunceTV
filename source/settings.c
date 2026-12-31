@@ -22,6 +22,7 @@ static const char *const LABELS[SETTING_COUNT] = {
     N_("Stremio addons"), N_("Add an addon"), N_("Addon"), N_("Addon"), N_("Addon"), N_("Addon"), N_("Addon"),
     N_("Addon"), N_("Load the catalogs"), N_("Color"), N_("Color"), N_("Color"), N_("Certificate check"),
     N_("Home style"), N_("Showcase tiles"), N_("Faster 4K (slightly softer)"), N_("HDR to SDR colors"), N_("Profile"),
+    N_("Movie playback"), N_("Provider / profile / folder / remote"),
 };
 #define SERVER_COLOR_COUNT (THEME_ACCENT_COUNT + 1)  // Its own, then each accent.
 static const char *const SERVER_COLOR_KEYS[SERVER_KIND_COUNT] = {"jellyfin_color", "emby_color", "plex_color"};
@@ -39,7 +40,7 @@ static const SettingRow PAGE_ROWS[SETTINGS_PAGE_COUNT][SETTINGS_PAGE_MAX_ROWS] =
      SETTING_NET_COLOR, SETTING_NET_TEST, SETTING_NET_FORGET, SETTING_COUNT},
     {SETTING_CREDITS, SETTING_UPDATE_AUTO, SETTING_UPDATE_NOW, SETTING_COUNT},
     {SETTING_IPTV_KIND, SETTING_IPTV_ADDRESS, SETTING_IPTV_ACCOUNT, SETTING_IPTV_GUIDE, SETTING_IPTV_CERTIFICATE,
-     SETTING_IPTV_COLOR, SETTING_IPTV_LOAD, SETTING_IPTV_FORGET, SETTING_COUNT},
+     SETTING_IPTV_COLOR, SETTING_IPTV_RELAY_CONVERT, SETTING_IPTV_LOAD, SETTING_IPTV_FORGET, SETTING_OUNCE_SLOTS},
     {SETTING_COUNT},  // The addons': settingsPageRows makes them.
 };
 static const SettingRow SIGNED_IN_ROWS[] = {SETTING_JF_SERVER, SETTING_JF_CERTIFICATE, SETTING_SERVER_COLOR,
@@ -91,6 +92,7 @@ void configDefaults(Config *c)
     c->autoplay = true;
     c->faster_4k = FASTER_4K_WHEN_NEEDED;
     c->hdr_to_sdr = true;
+    c->iptv_relay_convert = RELAY_AUTO;
     for (int k = 0; k < SERVER_KIND_COUNT; k++)
         c->check_certificate[k] = true;
     c->net_check_certificate = true;
@@ -153,6 +155,8 @@ bool configReadLine(Config *c, const char *line)
         c->autoplay = strcmp(value, "0") != 0;
     else if (isKey(line, length, "faster_4k"))
         c->faster_4k = readChoice(value, FASTER_4K_COUNT, FASTER_4K_WHEN_NEEDED);
+    else if (isKey(line, length, "iptv_relay_convert"))
+        c->iptv_relay_convert = readChoice(value, RELAY_MODE_COUNT, RELAY_ORIGINAL);
     else if (isKey(line, length, "hdr_to_sdr"))
         c->hdr_to_sdr = strcmp(value, "0") != 0;
     else if (isKey(line, length, "jellyfin"))
@@ -220,6 +224,7 @@ void configWrite(const Config *c, FILE *f)
             c->thumbnails ? 1 : 0, c->subtitles, c->subtitle_color, c->subtitle_style);
     fprintf(f, "home_style=%s\nhome_tiles=%d\n", c->home_classic ? "classic" : "showcase", c->home_tiles);
     fprintf(f, "faster_4k=%d\nhdr_to_sdr=%d\n", c->faster_4k, c->hdr_to_sdr ? 1 : 0);
+    fprintf(f, "iptv_relay_convert=%d\n", (int)c->iptv_relay_convert);
     if (c->subtitle_font[0] && !strpbrk(c->subtitle_font, "\r\n"))
         fprintf(f, "subtitle_font=%s\n", c->subtitle_font);
     for (int k = 0; k < SERVER_KIND_COUNT; k++)
@@ -333,7 +338,7 @@ bool settingIsChoice(SettingRow row)
            row == SETTING_IPTV_KIND || row == SETTING_IPTV_CERTIFICATE ||
            row == SETTING_NET_COLOR || row == SETTING_IPTV_COLOR || row == SETTING_ADDONS_COLOR ||
            row == SETTING_NET_CERTIFICATE || row == SETTING_HOME_STYLE || row == SETTING_HOME_TILES ||
-           row == SETTING_FASTER_4K || row == SETTING_HDR;
+           row == SETTING_FASTER_4K || row == SETTING_HDR || row == SETTING_IPTV_RELAY_CONVERT;
 }
 
 static int wrap(int value, int delta, int count)
@@ -354,6 +359,7 @@ void settingStep(Config *c, SettingRow row, int delta)
     case SETTING_AUTOPLAY: c->autoplay = !c->autoplay; break;
     case SETTING_FASTER_4K: c->faster_4k = wrap(c->faster_4k, delta, FASTER_4K_COUNT); break;
     case SETTING_HDR: c->hdr_to_sdr = !c->hdr_to_sdr; break;
+    case SETTING_IPTV_RELAY_CONVERT: c->iptv_relay_convert = wrap(c->iptv_relay_convert, delta, RELAY_MODE_COUNT); break;
     case SETTING_UPDATE_AUTO: c->update_check = !c->update_check; break;
     case SETTING_JF_QUALITY: c->jf_quality = wrap(c->jf_quality, delta, QUALITY_COUNT); break;
     case SETTING_JF_CERTIFICATE: {  // For the server Settings shows.
@@ -389,7 +395,7 @@ void settingValue(const Config *c, SettingRow row, char *out, size_t size)
     case SETTING_CLOCK: snprintf(out, size, "%s", c->clock_24h ? T("24-hour") : T("12-hour")); break;
     case SETTING_HOME_STYLE: snprintf(out, size, "%s", c->home_classic ? T("Classic") : T("Showcase")); break;
     case SETTING_HOME_TILES: {
-        static const char *const TILES[HOME_TILES_COUNT] = {N_("Mixed"), N_("DVD covers"), N_("Landscape")};
+        static const char *const TILES[HOME_TILES_COUNT] = {N_("Mixed"), N_("Posters"), N_("Landscape")};
         snprintf(out, size, "%s", T(TILES[inRange(c->home_tiles, HOME_TILES_COUNT)]));
         break;
     }
@@ -400,6 +406,10 @@ void settingValue(const Config *c, SettingRow row, char *out, size_t size)
         break;
     }
     case SETTING_HDR: snprintf(out, size, "%s", c->hdr_to_sdr ? T("On") : T("Off")); break;
+    case SETTING_IPTV_RELAY_CONVERT:
+        snprintf(out, size, "%s", c->iptv_relay_convert == RELAY_AUTO ? T("Auto + Mac fallback") :
+                                 c->iptv_relay_convert == RELAY_ALWAYS ? T("Mac 1080p") : T("Original"));
+        break;
     case SETTING_UPDATE_AUTO: snprintf(out, size, "%s", c->update_check ? T("On") : T("Off")); break;
     case SETTING_JF_QUALITY:
         snprintf(out, size, "%s", T(QUALITIES[inRange(c->jf_quality, QUALITY_COUNT)].name));

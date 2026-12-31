@@ -1,6 +1,6 @@
 # Use OunceTV with a Mac and offline Ethernet
 
-[Download OunceTV.nro](https://github.com/JMUtechnologies/OunceTV/releases/download/v1.00-preview.1/OunceTV.nro) · [Download the optional Mac relay](https://github.com/JMUtechnologies/OunceTV/releases/download/v1.00-preview.1/relay.py) · [Return to OunceTV](../README.md)
+[Download OunceTV.nro](https://github.com/JMUtechnologies/OunceTV/releases/download/v1.01/OunceTV.nro) · [Download the optional Mac relay](https://github.com/JMUtechnologies/OunceTV/releases/download/v1.01/relay.py) · [Return to OunceTV](../README.md)
 
 Use this setup for an **Xtream account** when your Switch 2 has a direct cable to a Mac and no general internet connection. The Mac needs its own internet connection, usually Wi-Fi. If your console can already reach your IPTV service, you can skip the relay and enter your provider directly in OunceTV.
 
@@ -36,16 +36,16 @@ Switch 2 dock  ── dedicated Ethernet ──  Mac  ── Wi-Fi ──  IPTV 
 
 ## 2. Put OunceTV on the Switch
 
-Download the prebuilt [OunceTV.nro](https://github.com/JMUtechnologies/OunceTV/releases/download/v1.00-preview.1/OunceTV.nro). Use an existing compatible Switch 2 homebrew launcher. No compiler is needed.
+Download the prebuilt [OunceTV.nro](https://github.com/JMUtechnologies/OunceTV/releases/download/v1.01/OunceTV.nro). Use an existing compatible Switch 2 homebrew launcher. No compiler is needed.
 
 - For OunceShell, start its FTP server and check the address displayed on the console. With the layout above, use an FTP client on your Mac to connect to `ftp://192.168.2.1:1337` if the server shows port 1337. Create the `OunceTV` folder under `switch` and transfer the file in binary mode. Stop FTP once the transfer finishes.
-- For a card install, use your normal safe SD transfer method. The [release ZIP](https://github.com/JMUtechnologies/OunceTV/releases/download/v1.00-preview.1/OunceTV-1.00.zip) includes the `switch/OunceTV/` folder. Only this folder belongs on the console.
+- For a card install, use your normal safe SD transfer method. The [release ZIP](https://github.com/JMUtechnologies/OunceTV/releases/download/v1.01/OunceTV-1.01.zip) includes the `switch/OunceTV/` folder. Only this folder belongs on the console.
 
 The final path is **`sdmc:/switch/OunceTV/OunceTV.nro`**. When updating, close OunceTV first and replace only the NRO. Keep your `config` folder private. Use a separate folder from KaiVideo or earlier private builds.
 
 ## 3. Start the relay on the Mac
 
-Download [relay.py](https://github.com/JMUtechnologies/OunceTV/releases/download/v1.00-preview.1/relay.py) to Downloads. It runs under Python 3.9 or newer using the standard library. Keep this script on your Mac. The optional ZIP also includes a copy under `Mac/`.
+Download [relay.py](https://github.com/JMUtechnologies/OunceTV/releases/download/v1.01/relay.py) to Downloads. It runs under Python 3.9 or newer using the standard library. Keep this script on your Mac. The optional ZIP also includes a copy under `Mac/`.
 
 In Terminal, replace `https://provider.example` with **only** your provider's server origin including its scheme and any required port. Do not paste a playlist URL, API path, username or password into Terminal.
 

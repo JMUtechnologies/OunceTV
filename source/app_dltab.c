@@ -118,7 +118,7 @@ void appDownloadsOpen(App *app, uint64_t now)
     if (libviewShowTab(&app->view, TAB_DOWNLOADS))
         app->downloads_confirm = -1;
     else
-        appShowMessage(app, T("Nothing downloaded yet: open a film or episode from a server and press L."), now);
+        appShowMessage(app, T("Nothing downloaded yet: open a movie or episode from a server and press L."), now);
 }
 
 bool appDownloadsScrollPx(App *app, int px)
@@ -333,7 +333,7 @@ static void describe(const Download *d, RowText *t, UiDownloadRow *row)
         snprintf(t->detail, sizeof(t->detail), "%s \xC2\xB7 S%02dE%02d", d->name.show, d->name.season, d->name.episode);
     } else {
         snprintf(t->title, sizeof(t->title), d->name.year ? "%s (%d)" : "%s", d->name.title, d->name.year);
-        snprintf(t->detail, sizeof(t->detail), "%s", T("Film"));
+        snprintf(t->detail, sizeof(t->detail), "%s", T("Movie"));
     }
     if (d->max_bitrate > 0) {  // Converted by the server: at what bitrate.
         size_t n = strlen(t->detail);
@@ -382,5 +382,5 @@ void appDownloadsDraw(const App *app)
     char summary[TEXT_MAX];
     summaryText(app, &r, summary, sizeof(summary));
     uiDrawDownloadsTab(rows, r.count, &app->downloads_scroll, app->downloads_confirm, summary,
-                       T("Nothing yet: open a film or episode from a server and press L to download it."));
+                       T("Nothing yet: open a movie or episode from a server and press L to download it."));
 }

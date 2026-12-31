@@ -7,6 +7,9 @@
 #include <string.h>
 
 #include "app.h"
+#include "font.h"
+#include "ui_style.h"
+#include <strings.h>
 #include "buttons.h"
 #include "lang.h"
 #include "net.h"
@@ -129,6 +132,27 @@ static void showAll(App *app)
     }
 }
 
+static const char *options[][16]={
+    {"Alphabetical","Newest","Rating","Popularity"},
+    {"Any","4K","HDR","Other qualities"},
+    {"Any","2026","2025","2024","2023","2022","2021","2020 and earlier"},
+    {"Any","EN","ES","FR","DE","IT","PT","TR","Unknown"},
+    {"Any","Action","Adventure","Animation","Comedy","Crime","Documentary","Drama","Horror","Kids","Romance","Science Fiction","Thriller","Reality"}
+};
+static const int lengths[]={4,4,8,9,14};
+typedef struct { int id,order; int64_t score; } RankedTitle;
+static int rankTitle(const void *a,const void *b)
+{
+    const RankedTitle *x=a,*y=b;
+    return x->score==y->score?x->order-y->order:x->score>y->score?-1:1;
+}
+static bool includesGenre(const char *text,const char *genre)
+{
+    if(!strcmp(genre,"Documentary")) genre="Docu";
+    if(!strcmp(genre,"Science Fiction")) genre="Sci";
+    for(;text && *text;text++) if(!strncasecmp(text,genre,strlen(genre))) return true;
+    return false;
+}
 void appXtreamApplyGroups(App *app)
 {
     showAll(app);
@@ -140,12 +164,39 @@ void appXtreamApplyGroups(App *app)
         app->xtream_group[grid] = chosen + 1;
         bool shows = grid == GRID_SERIES;
         size_t max = shows ? app->library.show_count : app->library.film_count;
-        int *refs = chosen >= 0 ? malloc((max + 1) * sizeof(int)) : NULL;
-        if (!refs)
-            continue;  // All of them (or out of memory: all of them too).
-        size_t n = libraryGroupRefs(&app->library, shows, chosen, refs, max);
+        const int *o=app->view.catalogOptions[grid];
+        int *refs = chosen >= 0 || o[0] || o[1] || o[2] || o[3] || o[4] ? malloc((max + 1) * sizeof(int)) : NULL;
+        if (!refs) {
+            libviewIndexLetters(&app->view, &app->library, grid);
+            continue;
+        }  // All of them (or out of memory: all of them too).
+        size_t n=0;
+        RankedTitle *ranked=o[0]?calloc(max,sizeof(*ranked)):NULL;
+        const IptvGroup *groups=groupsOf(app,grid,&count);
+        for(size_t i=0;i<max;i++) {
+            int id=shows?(int)i:app->library.films[i];
+            const LibraryShow *show=shows?&app->library.shows[id]:NULL;
+            if(show && !show->count) continue;
+            const LibraryItem *it=&app->library.items[show?show->episodes[0]:id];
+            int g=show?show->group:it->group;
+            if(chosen>=0 && g!=chosen) continue;
+            if((o[1]==1 && !it->uhd)||(o[1]==2 && !it->hdr)||(o[1]==3 && (it->uhd||it->hdr))) continue;
+            if(o[2] && (o[2]==7 ? !it->name.year || it->name.year>2020 : it->name.year!=2027-o[2])) continue;
+            if(o[3] && (o[3]==8 ? *it->language!=0 : strcmp(it->language,options[3][o[3]])!=0)) continue;
+            if(o[4] && !includesGenre(it->genres,options[4][o[4]]) &&
+                !(g>=0 && g<count && includesGenre(groups[g].name,options[4][o[4]]))) continue;
+            refs[n]=id;
+            if(ranked) ranked[n]=(RankedTitle){id,(int)i,o[0]==1?(show?show->added:it->added):o[0]==2?it->rating:it->popularity};
+            n++;
+        }
+        if(ranked) {
+            qsort(ranked,n,sizeof(*ranked),rankTitle);
+            for(size_t i=0;i<n;i++) refs[i]=ranked[i].id;
+            free(ranked);
+        }
         app->xtream_only[grid] = refs;
         libviewSetGridOnly(&app->view, (LibGrid)grid, refs, (int)n);
+        libviewIndexLetters(&app->view, &app->library, grid);
     }
 }
 
@@ -166,7 +217,7 @@ bool appXtreamHasGroups(const App *app)
 
 static const char *allLabel(int grid)
 {
-    return grid == GRID_FILMS ? T("All films") : T("All series");
+    return grid == GRID_FILMS ? T("All movies") : T("All series");
 }
 
 void appXtreamSetGridLabels(const App *app)
@@ -213,15 +264,15 @@ void appXtreamGroupsInput(App *app, uint64_t pressed, TouchEvent touch, uint64_t
     }
     groupsOf(app, grid, &count);
     pressed = buttonsRightStickAsDpad(pressed);
-    int rows = count + 1, *cursor = &app->xtream_group_cursor;
-    if (pressed & BUTTONS_UP)
-        *cursor = *cursor > 0 ? *cursor - 1 : 0;
-    if (pressed & BUTTONS_DOWN)
-        *cursor = *cursor + 1 < rows ? *cursor + 1 : rows - 1;
-    if (pressed & BUTTONS_PAGE_UP)
-        *cursor = *cursor > UI_GROUP_ROWS ? *cursor - UI_GROUP_ROWS : 0;
-    if (pressed & BUTTONS_PAGE_DOWN)
-        *cursor = *cursor + UI_GROUP_ROWS < rows ? *cursor + UI_GROUP_ROWS : rows - 1;
+    int *cursor = &app->xtream_group_cursor;
+    int next = *cursor;
+    if (pressed & HidNpadButton_L) next -= UI_CATEGORY_PAGE;
+    else if (pressed & HidNpadButton_R) next += UI_CATEGORY_PAGE;
+    else if (pressed & BUTTONS_LEFT) next--;
+    else if (pressed & BUTTONS_RIGHT) next++;
+    else if ((pressed & BUTTONS_UP) && next >= UI_CATEGORY_COLS) next -= UI_CATEGORY_COLS;
+    else if ((pressed & BUTTONS_DOWN) && next/UI_CATEGORY_COLS < count/UI_CATEGORY_COLS) next += UI_CATEGORY_COLS;
+    *cursor = next < 0 ? 0 : next > count ? count : next;
     if (pressed & HidNpadButton_A)
         chooseGroup(app, grid, *cursor);
     if (pressed & (HidNpadButton_B | HidNpadButton_Y))
@@ -235,15 +286,53 @@ void appXtreamGroupsInput(App *app, uint64_t pressed, TouchEvent touch, uint64_t
     }
 }
 
+bool catalogInput(App *app,uint64_t pressed)
+{
+    LibView *v=&app->view;
+    int grid=libviewGrid(v);
+    if(!v->iptv || v->show>=0 || grid<0 || grid>=GRID_COLLECTIONS) {v->optionsOpen=false; return false;}
+    if(!v->optionsOpen) {
+        if(!(pressed&HidNpadButton_StickL)) return false;
+        v->optionsOpen=true;
+        return true;
+    }
+    int *o=v->catalogOptions[grid], k=v->optionRow;
+    if(pressed&BUTTONS_UP) v->optionRow=(k+4)%5;
+    if(pressed&BUTTONS_DOWN) v->optionRow=(k+1)%5;
+    if(pressed&(BUTTONS_LEFT|BUTTONS_RIGHT)) o[k]=(o[k]+lengths[k]+((pressed&BUTTONS_LEFT)?-1:1))%lengths[k];
+    if(pressed&HidNpadButton_X) memset(o,0,sizeof(v->catalogOptions[grid]));
+    if(pressed&(HidNpadButton_A|HidNpadButton_B|HidNpadButton_StickL)) {
+        v->optionsOpen=false;
+        v->grid[grid]=(Scroll){0};
+        appXtreamApplyGroups(app);
+    }
+    return true;
+}
+
 void appXtreamGroupsDraw(const App *app)
 {
     int grid = groupedGrid(app), count;
+    if(app->view.optionsOpen && libviewGrid(&app->view)>=0 && libviewGrid(&app->view)<GRID_COLLECTIONS) {
+        const char *labels[]={"Sort by","Quality","Year","Language","Genre"};
+        const int *o=app->view.catalogOptions[libviewGrid(&app->view)];
+        gfxBlendRect(0,0,1280,720,COLOR_BG,190);
+        gfxFillRoundRect(318,102,644,490,24,COLOR_SURFACE);
+        fontDraw(FONT_BOLD,25,356,134,"Browse options",COLOR_TEXT);
+        for(int i=0;i<5;i++) {
+            int y=200+i*60;
+            if(i==app->view.optionRow) gfxFillRoundRect(344,y-12,592,50,11,COLOR_SURFACE_HI);
+            fontDraw(FONT_BOLD,18,362,y,labels[i],COLOR_DIM);
+            fontDraw(FONT_BOLD,18,655,y,options[i][o[i]],COLOR_ACCENT);
+        }
+        fontDraw(FONT_REGULAR,16,358,530,"Left / Right   Change      X   Reset      A / B   Done",COLOR_TEXT);
+        return;
+    }
     if (!app->xtream_groups_open || grid < 0)
         return;
     const IptvGroup *groups = groupsOf(app, grid, &count);
     int all = grid == GRID_FILMS ? app->xtream.film_count : app->xtream.show_count;
-    uiDrawGroupList(T("Categories"), allLabel(grid), all, groups, count, app->xtream_group_cursor,
-                    app->xtream_group[grid]);
+    uiDrawGroupList(grid == GRID_FILMS ? T("Movie categories") : T("Series categories"), allLabel(grid), all, groups, count, app->xtream_group_cursor,
+                    app->xtream_group[grid], true);
 }
 
 // --- The catalog ---

@@ -1,6 +1,8 @@
 // Live TV: the guide, read by a thread now and then, its tab, and playing a channel.
 #include <pthread.h>
 #include <limits.h>
+#include <strings.h>
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,8 +11,11 @@
 #include <switch.h>
 
 #include "app.h"
+#include "livepreview.h"
 #include "buttons.h"
 #include "lang.h"
+#include "keyboard_system.h"
+#include "livefilter.h"
 #include "ui_library.h"
 #include "ui_live.h"
 
@@ -75,39 +80,118 @@ static int iptvPrograms(const App *app, int index, LiveChannel *c, LiveProgram *
     return count;
 }
 
-void appLiveRebuild(App *app)
+// Keep the source order and IDs. Search the original full names and guide
+// before allocating displayed rows, even when the result contains no channels.
+typedef struct { int index; int64_t rank; int guide; } GuideMatch;
+
+// Only combine resolution variants with the same station ID, group and language.
+static size_t stationLength(const char *name)
 {
-    bool jellyfin = app->config.use_jellyfin && app->config.server_view == SERVER_JELLYFIN;  // Its Live TV.
+    size_t n=strlen(name);
+    while(n) {
+        while(n && isspace((unsigned char)name[n-1])) n--;
+        size_t end=n;
+        while(n && !isspace((unsigned char)name[n-1])) n--;
+        if(!n || !liveAdvertisedQuality(name+n)) return end;
+    }
+    return n;
+}
+
+static int groupStations(const App *app,GuideMatch *rows,int count)
+{
+    if(count<2 || app->live_filter.quality || app->live_filter.list!=LIVE_ALL) return count;
+    unsigned slots=2*(unsigned)count+1;
+    int *table=calloc(slots,sizeof(*table));
+    if(!table) return count;
+    int used=0;
+    for(int i=0;i<count;i++) {
+        const IptvChannel *c=&app->iptv.channels[rows[i].index];
+        if(!*c->epg_id || !strcasecmp(c->epg_id,"null") || !strcmp(c->epg_id,"0")) {
+            rows[used++]=rows[i]; continue;
+        }
+        unsigned hash=0;
+        for(const unsigned char *s=(const unsigned char *)c->epg_id; *s; s++) hash=hash*31+*s;
+        size_t n=stationLength(c->name);
+        for(size_t k=0;k<n;k++) hash=hash*31+tolower((unsigned char)c->name[k]);
+        unsigned slot=hash%slots;
+        while(table[slot]) {
+            GuideMatch *prev=&rows[table[slot]-1];
+            const IptvChannel *p=&app->iptv.channels[prev->index];
+            if(!strcmp(p->epg_id,c->epg_id) && p->group==c->group && !strcmp(p->language,c->language) &&
+               !strcmp(p->country,c->country) && n==stationLength(p->name) && !strncasecmp(c->name,p->name,n)) {
+                int q=liveAdvertisedQuality(c->name), old=liveAdvertisedQuality(p->name);
+                if(!q) q=liveAdvertisedQuality(c->qualityLabel);
+                if(!old) old=liveAdvertisedQuality(p->qualityLabel);
+                if(q && old && q!=old) {
+                    if(q==LIVE_QUALITY_FHD || (old!=LIVE_QUALITY_FHD && q>old)) prev->index=rows[i].index;
+                    if(prev->guide<0) prev->guide=rows[i].guide;
+                    break;
+                }
+            }
+            slot=(slot+1)%slots;
+        }
+        if(!table[slot]) { rows[used]=rows[i]; table[slot]=++used; }
+    }
+    free(table);
+    return used;
+}
+
+static int byRank(const void *pa, const void *pb)
+{
+    const GuideMatch *a = pa, *b = pb;
+    return a->rank == b->rank ? a->index - b->index : a->rank > b->rank ? -1 : 1;
+}
+
+static bool rebuildGuide(App *app)
+{
+    bool jellyfin = app->config.use_jellyfin && app->config.server_view == SERVER_JELLYFIN;
     int server = jellyfin ? app->live_server.count : 0, group = app->iptv_group;
     if (group >= app->iptv.group_count)
         group = app->iptv_group = -1;
-    int iptv = 0;
-    for (int i = 0; app->config.use_iptv && i < app->iptv.count; i++)  // In the IPTV view only.
-        iptv += group < 0 || app->iptv.channels[i].group == group;
+    const LiveFilter *filter = &app->live_filter;
+    int count = app->config.use_iptv ? app->iptv.count : 0;
+    int saved = liveListRow(&app->iptv_home, filter->list);
+    int candidates = (filter->list != LIVE_RECENT && filter->list != LIVE_FAVORITES) ? count : saved < 0 ? 0 : app->iptv_home.rows[saved].count;
+    GuideMatch *matches = count ? malloc((size_t)count * sizeof(*matches)) : NULL;
+    if (count && !matches) return false;
+    int matched = 0, programs = server ? app->live_server.pool_count : 0;
+    int64_t now_s = (int64_t)time(NULL);
+    for (int pos = 0; pos < candidates && server + matched < LIVE_CHANNELS_MAX; ++pos) {
+        int i = saved < 0 ? pos : iptvHomeChannel(&app->iptv_home, saved, pos);
+        if (i < 0 || i >= count) continue;
+        const IptvChannel *ic = &app->iptv.channels[i];
+        size_t length=strlen(ic->name);
+        if (length>=6 && (!strncmp(ic->name,"###",3) || !strncmp(ic->name,"===",3)) &&
+            !strncmp(ic->name,ic->name+length-3,3)) continue;
+        if (group >= 0 && ic->group != group) continue;
+        const char *label = ic->group >= 0 && ic->group < app->iptv.group_count
+                                ? app->iptv.groups[ic->group].name : NULL;
+        if (!liveFilterChannel(filter, ic, label)) continue;
+        int64_t rank = filter->list == LIVE_MOST ? iptvTuneCount(&app->iptv_marks,ic->name) : ic->added;
+        if (filter->list == LIVE_MOST && !rank) continue;
+        int size = 0, visible = 0;
+        const LiveProgram *entries = app->iptv_guide.reader
+                                         ? xmltvPrograms(app->iptv_guide.reader, i, &size) : NULL;
+        bool keep = !filter->programme[0];
+        for (int j = 0; j < size; j++) {
+            if (entries[j].end <= now_s) continue;
+            ++visible;
+            if (!keep && liveFilterProgramme(filter, &entries[j], now_s)) keep = true;
+        }
+        if (!keep) continue;
+        if (programs > INT_MAX - visible) { free(matches); return false; }
+        matches[matched++] = (GuideMatch){i,rank,visible?i:-1};
+        programs += visible;
+    }
     LiveGuide g;
     liveGuideInit(&g);
-    int total = server + iptv < LIVE_CHANNELS_MAX ? server + iptv : LIVE_CHANNELS_MAX;
-    int programs = server ? app->live_server.pool_count : 0;
-    int64_t now_s = (int64_t)time(NULL);
-    int remaining = total - (server < total ? server : total);
-    // Reserve only guide entries that actually exist and have not ended.
-    // A 40k-channel catalog often has no EPG for most channels.
-    for (int i = 0; app->config.use_iptv && i < app->iptv.count && remaining > 0; i++) {
-        if (group >= 0 && app->iptv.channels[i].group != group)
-            continue;
-        remaining--;
-        int count = 0;
-        const LiveProgram *entries = app->iptv_guide.reader
-                                         ? xmltvPrograms(app->iptv_guide.reader, i, &count) : NULL;
-        for (int j = 0; j < count; j++) {
-            if (entries[j].end <= now_s) continue;
-            if (programs == INT_MAX) { liveGuideFree(&g); return; }
-            programs++;
-        }
-    }
+    if (matched > 1 && (filter->list == LIVE_ADDED || filter->list == LIVE_MOST))
+        qsort(matches,matched,sizeof(*matches),byRank);
+    matched=groupStations(app,matches,matched);
+    int total = server + matched;
     if (!liveGuideReserve(&g, total, programs)) {
-        liveGuideFree(&g);
-        return; // Keep the previous guide if the replacement cannot be allocated.
+        free(matches);
+        return false; // Keep the previous guide if the replacement cannot be allocated.
     }
     for (int i = 0; i < server && g.count < total; i++) {
         const LiveChannel *c = &app->live_server.channels[i];
@@ -118,30 +202,62 @@ void appLiveRebuild(App *app)
         g.to = app->live_server.to;
     }
     LiveProgram kept[XMLTV_PER_CHANNEL];
-    for (int i = 0; app->config.use_iptv && i < app->iptv.count && g.count < total; i++) {
+    for (int row = 0; row < matched; ++row) {
+        int i = matches[row].index;
         const IptvChannel *ic = &app->iptv.channels[i];
-        if (group >= 0 && ic->group != group)
-            continue;
         LiveChannel c = {0};
         iptvLocation(c.id, sizeof(c.id), i);
         snprintf(c.name, sizeof(c.name), "%.90s", ic->name);  // The guide's rows hold less.
         snprintf(c.number, sizeof(c.number), "%s", ic->number);
         c.logo = ic->logo[0] ? ic->logo : NULL;
-        liveGuideAdd(&g, &c, kept, iptvPrograms(app, i, &c, kept, now_s));
+        int n = iptvPrograms(app, matches[row].guide>=0?matches[row].guide:i, &c, kept, now_s);
+        if (filter->programme[0])
+            for (int j = 0; j < n; ++j)
+                if (liveFilterProgramme(filter, &kept[j], now_s))
+                    kept[j].marks |= LIVE_TITLE_MATCH;
+        liveGuideAdd(&g, &c, kept, n);
     }
+    free(matches);
+    liveIndexLetters(&g);
     if (app->dvr)  // Marks made since the guide was read stay.
         dvrMarkGuide(&g, app->dvr->timers, app->dvr->timer_count);
     appDvrMarkGuide(&g);
     liveGuideFree(&app->live);
     app->live = g;
     libviewLiveMove(&app->view, app->live.count, 0);
+    return true;
+}
+
+void appLiveRebuild(App *app)
+{
+    if (!app->config.use_iptv)
+        app->live_filter = (LiveFilter){0};
+    rebuildGuide(app);
+}
+
+static void focusMatch(App *app)
+{
+    int row = app->view.live.cursor;
+    if (app->live_filter.programme[0] && row >= 0 && row < app->live.count)
+        app->view.live_at = liveFilterFocus(&app->live.channels[row], (int64_t)time(NULL));
+}
+
+static void resetRows(App *app)
+{
+    app->view.live = (Scroll){0};
+    app->view.live_at = 0;
+    focusMatch(app);
 }
 
 void appLiveIptvChanged(App *app)
 {
+    // A replacement list may reuse every old group and channel index.
+    app->live_filter = (LiveFilter){0};
+    app->iptv_group = -1;
+    app->live_groups_open = false;
+    app->live_group_cursor = 0;
+    if (app->config.use_iptv) resetRows(app);
     appIptvHomeRebuild(app);
-    if (app->live_group_cursor > app->iptv.group_count)
-        app->live_group_cursor = 0;
     appLibraryRefreshHome(app);
 }
 
@@ -151,16 +267,40 @@ static void chooseGroup(App *app, int row)
 {
     if (row < 0 || row > app->iptv.group_count)
         return;
+    LiveList old = app->live_filter.list;
+    app->live_filter.list = LIVE_ALL;
+    int previous = app->iptv_group;
     app->iptv_group = row - 1;  // Row 0: all its channels.
+    if (!rebuildGuide(app)) {
+        app->live_filter.list = old;
+        app->iptv_group = previous;
+        return;
+    }
     app->live_groups_open = false;
-    app->view.live.cursor = 0;
-    app->view.live.first = 0;
-    appLiveRebuild(app);
+    resetRows(app);
 }
 
 void appLiveGroupsInput(App *app, uint64_t pressed, TouchEvent touch, uint64_t now)
 {
-    (void)now;
+    LibHit tap = touch.type == TOUCH_TAP ? uiLibraryTap(touch.x,touch.y) : (LibHit){0};
+    if (tap.kind == LIBHIT_LIVE_SHORTCUT || (pressed & (HidNpadButton_L | HidNpadButton_R))) {
+        int group = app->iptv_group;
+        LiveList old = app->live_filter.list;
+        int delta = pressed & HidNpadButton_L ? -1 : 1;
+        int target = tap.kind == LIBHIT_LIVE_SHORTCUT ? tap.a : ((int)old+LIVE_LIST_COUNT+delta)%LIVE_LIST_COUNT;
+        if (target < 0 || target >= LIVE_LIST_COUNT) return;
+        app->live_filter.list = target;
+        app->iptv_group = -1;
+        if (!rebuildGuide(app)) {
+            app->iptv_group = group;
+            app->live_filter.list = old;
+            appNotify(app,NOTICE_ERROR,T("Not enough memory to filter the guide."),now);
+        } else {
+            app->live_groups_open = false;
+            resetRows(app);
+        }
+        return;
+    }
     pressed = buttonsRightStickAsDpad(pressed);
     int rows = app->iptv.group_count + 1;
     int *cursor = &app->live_group_cursor;
@@ -243,6 +383,7 @@ void appLiveReadSoon(App *app)
 
 void appLiveExit(App *app)
 {
+    livePreviewExit();
     if (app->live_read_at && app->live_reading)
         pthread_join(app->live_thread, NULL);
     appDvrExit(app);
@@ -264,6 +405,7 @@ static void describeChannel(const LiveChannel *c, char *location, size_t locatio
 static void playLive(App *app, const LiveChannel *c, uint64_t now)
 {
     char location[LIBRARY_PATH_MAX], name[APP_NAME_MAX];
+    livePreviewStop();
     describeChannel(c, location, sizeof(location), name, sizeof(name));
     app->open_from_start = true;  // A channel has no place to resume.
     if (!appStartVideo(app, location, name, now))
@@ -329,7 +471,9 @@ static void dragGuide(App *app, TouchEvent touch, uint64_t now)
         app->live_drag_rest += touch.dx;
     }
     if (app->live_drag_axis == 2) {
+        int old = app->view.live.cursor;
         appLibraryDrag(app, touch, now);  // The guide follows the finger, as the other lists.
+        if (old != app->view.live.cursor) focusMatch(app);
         return;
     }
     // Along the hours: to the left goes later, the width of the grid two hours.
@@ -341,20 +485,165 @@ static void dragGuide(App *app, TouchEvent touch, uint64_t now)
     }
 }
 
+// --- IPTV search and filters ---
+static void applyFilter(App *app, const LiveFilter *changed, uint64_t now)
+{
+    LiveFilter before = app->live_filter;
+    app->live_filter = *changed;
+    if (!rebuildGuide(app)) {
+        app->live_filter = before;
+        appNotify(app, NOTICE_ERROR, T("Not enough memory to filter the guide."), now);
+        return;
+    }
+    resetRows(app);
+}
+
+static void changeList(App *app, int delta, uint64_t now)
+{
+    LiveFilter changed = app->live_filter;
+    changed.list = (LiveList)((changed.list + LIVE_LIST_COUNT + delta) % LIVE_LIST_COUNT);
+    applyFilter(app, &changed, now);
+}
+
+static void changeQuality(App *app, int delta, uint64_t now)
+{
+    LiveFilter changed = app->live_filter;
+    changed.quality = (LiveQuality)((changed.quality + LIVE_QUALITY_COUNT + delta) % LIVE_QUALITY_COUNT);
+    applyFilter(app, &changed, now);
+}
+
+static void editFilter(App *app, int row, uint64_t now)
+{
+    LiveFilter changed = app->live_filter;
+    char *fields[] = {changed.channel, changed.programme, changed.country, changed.language};
+    const size_t sizes[] = {sizeof(changed.channel), sizeof(changed.programme),
+                            sizeof(changed.country), sizeof(changed.language)};
+    const char *titles[] = {T("Channel name or number"), T("Programme title in guide"),
+                            T("Country as listed, e.g. US"), T("Language as listed, e.g. English")};
+    if (row == LIVE_FIND_DONE) {
+        app->live_filter.open = false;
+    } else if (row == LIVE_FIND_CLEAR) {
+        applyFilter(app, &(LiveFilter){.preview_off = changed.preview_off}, now);
+    } else if (row == LIVE_FIND_PREVIEW) {
+        app->live_filter.preview_off = !changed.preview_off;
+    } else if (row == LIVE_FIND_LIST) {
+        changeList(app, 1, now);
+    } else if (row == LIVE_FIND_QUALITY) {
+        changeQuality(app, 1, now);
+    } else if (row >= LIVE_FIND_CHANNEL && row <= LIVE_FIND_LANGUAGE) {
+        if (row == LIVE_FIND_PROGRAMME && !app->iptv_guide.reader && !changed.programme[0]) {
+            appNotify(app, NOTICE_INFO, T("Load an XMLTV guide to search programmes."), now);
+            return;
+        }
+        char input[IPTV_NAME_MAX * 4] = "";
+        SystemKeyboardResult result = systemKeyboardInput(titles[row], fields[row], input, sizeof(input), sizes[row] - 1);
+        if (result == SYSTEM_KEYBOARD_UNAVAILABLE)
+            appNotify(app, NOTICE_ERROR, T("The keyboard couldn't open."), now);
+        if (result != SYSTEM_KEYBOARD_OK) return;
+        char *text = input + strspn(input, " \t\r\n");
+        size_t n = strlen(text);
+        while (n && strchr(" \t\r\n", text[n - 1])) --n;
+        if (n >= sizes[row]) {
+            appNotify(app, NOTICE_INFO, T("Use a shorter search."), now);
+            return;
+        }
+        memcpy(fields[row], text, n);
+        fields[row][n] = 0;
+        changed.open = false;
+        applyFilter(app, &changed, now);
+    }
+}
+
+static bool filterInput(App *app, uint64_t pressed, TouchEvent touch, uint64_t now)
+{
+    LiveFilter *f = &app->live_filter;
+    LibHit hit = touch.type == TOUCH_TAP ? uiLibraryTap(touch.x, touch.y) : (LibHit){0};
+    if (f->open) {
+        pressed = buttonsRightStickAsDpad(pressed);
+        if ((pressed & (HidNpadButton_B | HidNpadButton_L | HidNpadButton_StickL)) || hit.kind == LIBHIT_CLOSE)
+            f->open = false;
+        else if (hit.kind == LIBHIT_LIVE_CHOICE && hit.a >= 0 && hit.a < LIVE_FIND_ROWS)
+            editFilter(app, f->cursor = hit.a, now);
+        else if ((pressed & BUTTONS_UP) && f->cursor > 0) --f->cursor;
+        else if ((pressed & BUTTONS_DOWN) && f->cursor + 1 < LIVE_FIND_ROWS) ++f->cursor;
+        else if (pressed & HidNpadButton_A)
+            editFilter(app, f->cursor, now);
+        else if (pressed & (BUTTONS_LEFT | BUTTONS_RIGHT)) {
+            int step = (pressed & BUTTONS_LEFT) ? -1 : 1;
+            if (f->cursor == LIVE_FIND_PREVIEW)
+                editFilter(app, LIVE_FIND_PREVIEW, now);
+            else if (f->cursor == LIVE_FIND_LIST)
+                changeList(app, step, now);
+            else if (f->cursor == LIVE_FIND_QUALITY)
+                changeQuality(app, step, now);
+        }
+    } else if (pressed & HidNpadButton_StickL) {
+        changeList(app, 1, now);
+    } else if ((pressed & HidNpadButton_L) || hit.kind == LIBHIT_SEARCH_BOX) {
+        f->open = true;
+        f->cursor = LIVE_FIND_CHANNEL;
+    } else if (pressed & HidNpadButton_StickR) {
+        editFilter(app, LIVE_FIND_CHANNEL, now);
+    } else if ((pressed & HidNpadButton_B) && liveFilterActive(f)) {
+        editFilter(app, LIVE_FIND_CLEAR, now);
+    } else if (pressed & (HidNpadButton_StickRLeft | HidNpadButton_StickRRight)) {
+        int step = (pressed & HidNpadButton_StickRLeft) ? -1 : 1;
+        int row = liveFilterJump(&app->live, app->view.live.cursor, step);
+        if (row >= 0) {
+            app->view.live.cursor = row;
+            libviewLiveMove(&app->view, app->live.count, 0);
+            focusMatch(app);
+        }
+    } else if (pressed & (HidNpadButton_StickRUp | HidNpadButton_StickRDown)) {
+        int step = (pressed & HidNpadButton_StickRUp) ? -1 : 1;
+        libviewLiveMove(&app->view, app->live.count, step * LIBVIEW_LIVE_ROWS);
+        focusMatch(app);
+    } else return false;
+    return true;
+}
+
 void appLiveInput(App *app, uint64_t pressed, TouchEvent touch, uint64_t now)
 {
+    if (app->config.use_iptv && filterInput(app, pressed, touch, now)) return;
     LibView *v = &app->view;
     int dy = (pressed & BUTTONS_UP) ? -1 : (pressed & BUTTONS_DOWN) ? 1 : 0;
     int dx = (pressed & BUTTONS_LEFT) ? -1 : (pressed & BUTTONS_RIGHT) ? 1 : 0;
-    if (dy)
-        libviewLiveMove(v, app->live.count, dy);
+    if (v->iptv) {
+        LibHit tap=touch.type==TOUCH_TAP?uiLibraryTap(touch.x,touch.y):(LibHit){0};
+        if(tap.kind==LIBHIT_LIVE_MODE) { v->timeline=!v->timeline; v->live_at=0; return; }
+        if (tap.kind==LIBHIT_LIVE_SHORTCUT) {
+            changeList(app,tap.a-app->live_filter.list,now);
+            return;
+        }
+        if (dx>0 && !v->timeline) { v->timeline=true; v->live_at=0; return; }
+        if (dx<0 && !v->timeline) { changeList(app,1,now); return; }
+        if (v->timeline && ((dx<0 && v->live_at<=(int64_t)time(NULL)) || (pressed&HidNpadButton_B))) {
+            v->timeline=false; v->live_at=0; return;
+        }
+    }
+    if (dy) {
+        static uint64_t lastMove;
+        static int direction, repeats;
+        repeats=direction==dy && now-lastMove<160000000ull ? repeats+1 : 0;
+        direction=dy;
+        lastMove=now;
+        int speed=!v->iptv?1:repeats>22?7:repeats>9?3:1;
+        libviewLiveMove(v, app->live.count, dy*speed);
+        focusMatch(app);
+    }
     if (dx && v->live.cursor >= 0 && v->live.cursor < app->live.count)
         v->live_at = liveStep(&app->live.channels[v->live.cursor], v->live_at, (int64_t)time(NULL), dx);
     if (pressed & HidNpadButton_A)
         playChannel(app, v->live.cursor, now);
     if (touch.type == TOUCH_TAP) {
         LibHit hit = uiLibraryTap(touch.x, touch.y);
-        if (hit.kind == LIBHIT_LIVE_ROW) {
+        if (hit.kind == LIBHIT_LIVE_LETTER && hit.a >= 0 && hit.a < app->live.count) {
+            v->live.cursor = hit.a;
+            libviewLiveMove(v, app->live.count, 0);
+            focusMatch(app);
+        } else if (hit.kind == LIBHIT_PREVIEW_PLAY) {
+            playChannel(app, v->live.cursor, now);
+        } else if (hit.kind == LIBHIT_LIVE_ROW) {
             v->live.cursor = hit.a;
             playChannel(app, hit.a, now);
         } else if (hit.kind == LIBHIT_LIVE_PROGRAM) {
@@ -398,11 +687,25 @@ void appLiveDraw(const App *app)
     int favorite = selected >= 0 ? appIptvIsFavorite(app, selected) : -1;
     if (appDvrDrawPanel(app))
         return;
+    const char *summary=NULL;
+    if(selected>=0 && selected<app->iptv_guide.count && app->iptv_guide.reader) {
+        int n=0;
+        const LiveProgram *schedule=xmltvPrograms(app->iptv_guide.reader,selected,&n);
+        int64_t at=time(NULL);
+        for(int j=0;j<n;j++)
+            if(schedule[j].start<=at && schedule[j].end>at) {
+                summary=xmltvDescription(app->iptv_guide.reader,selected,j);
+                break;
+            }
+    }
+    uiLiveList(app->live_filter.list,summary);
     uiDrawLiveTab(&app->view, &app->live, (int64_t)time(NULL), appUtcOffset(), app->config.clock_24h, loading, group,
                   app->config.use_iptv, favorite, appDvrAvailable(app));
+    if (app->config.use_iptv)
+        uiDrawLiveFilters(&app->live_filter, app->live.count, liveFilterActive(&app->live_filter));
     appDvrDrawChoices(app);
     if (app->live_groups_open)
-        uiDrawLiveGroups(&app->iptv, app->live_group_cursor, app->iptv_group + 1);
+        uiDrawLiveGroups(&app->iptv, app->live_group_cursor, app->iptv_group + 1, app->live_filter.list);
 }
 
 bool appLiveNeighbor(App *app, int delta, char *location, size_t location_size, char *name, size_t name_size)

@@ -34,3 +34,6 @@ void xmltvFree(XmltvReader *r);
 
 // "20240101120000 +0100" (seconds and zone optional) in seconds since 1970; 0 if unreadable.
 int64_t xmltvParseTime(const char *text);
+
+void xmltvChannelNames(XmltvReader *r, const char *const *names);
+int xmltvCoverage(const XmltvReader *r,int *recovered);

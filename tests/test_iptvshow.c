@@ -8,6 +8,7 @@
 #include "artcolors.h"
 #include "check.h"
 #include "home.h"
+#include "sports.h"
 #include "iptvhome.h"
 #include "libview.h"
 #include "xmltv.h"
@@ -23,7 +24,7 @@ static const char CATEGORIES[] = "[{\"category_id\":\"1\",\"category_name\":\"Ac
                                  "{\"category_id\":\"3\",\"category_name\":\"Empty\"}]";
 static const char FILMS[] =
     "[{\"stream_id\":11,\"name\":\"Old Action (2001)\",\"added\":\"100\",\"category_id\":\"1\"},"
-    "{\"stream_id\":12,\"name\":\"New Action\",\"added\":\"300\",\"category_id\":\"1\"},"
+    "{\"stream_id\":12,\"name\":\"New Action\",\"year\":2026,\"added\":\"300\",\"category_id\":\"1\"},"
     "{\"stream_id\":13,\"name\":\"A Comedy\",\"added\":\"200\",\"category_id\":\"2\"}]";
 static const char SHOWS[] =
     "[{\"series_id\":21,\"name\":\"Lighthouse\",\"plot\":\"Keepers.\",\"genre\":\"Drama, Mystery\","
@@ -63,6 +64,90 @@ static void testRows(void)
     static Library lib;
     makeCatalog(&c, &lib);
     static Home home;
+    static Discovery data;
+    static LibraryItem many[2048];
+    static LibraryShow shows[1024];
+    static LibraryRef refsLarge[2048];
+    static int episodeIds[1024];
+    for (int i = 0; i < 1024; i++) {
+        many[i].name.year = many[i+1024].name.year = 2026;
+        many[i].group = i%7;
+        episodeIds[i] = i+1024;
+        shows[i].episodes = &episodeIds[i];
+        shows[i].count = 1;
+        refsLarge[i*2] = (LibraryRef){false,i};
+        refsLarge[i*2+1] = (LibraryRef){true,i};
+    }
+    Library big = {.items=many,.count=2048,.shows=shows,.show_count=1024,.recent=refsLarge,.recent_count=2048};
+    homeDiscover(&home,&data,&big,NULL);
+    CHECK(home.rows[0].count == 2048 && home.rows[1].count == 1024 && home.rows[2].count == 1024);
+    CHECK(homeCard(&home.rows[1],1023).index == 1023 && homeCard(&home.rows[2],1023).is_show);
+    LibView longView;
+    libviewInit(&longView);
+    libviewSetHomeShowcase(&longView,true);
+    longView.tab = TAB_HOME;
+    libviewHomeMove(&longView,&home,1023,1);
+    LibraryRef lastCard;
+    CHECK(libviewSelected(&longView,&big,&home,&lastCard) && lastCard.index == 1023);
+    home.rows[1].channels = true;
+    CHECK(libviewSelectedChannel(&longView,&home) == 1023);
+    homeDiscover(&home,&data,&lib,NULL);
+    CHECK(home.count == 2 && !strcmp(home.rows[0].genre, "Recommended"));
+    CHECK(home.rows[1].count == 1 && !home.rows[1].catalog[0].is_show);
+    CHECK(lib.items[home.rows[1].catalog[0].index].name.year == 2026);
+    int ep = lib.shows[0].episodes[0];
+    lib.items[ep].name.year = 2026;
+    Watched history;
+    watchedInit(&history);
+    watchedSet(&history,lib.items[lib.films[0]].path,true);
+    homeDiscover(&home,&data,&lib,&history);
+    CHECK(home.count == 4 && home.rows[2].count == 1 && home.rows[2].catalog[0].is_show);
+    CHECK(home.rows[3].count == 1 && home.rows[3].catalog[0].index == lib.films[0]);
+    CHECK(home.rows[0].count == 3);
+    watchedFree(&history);
+    lib.items[ep].name.year = 2024;
+    CHECK(sportType(NULL,"ES: Fútbol HD",NULL)==SOCCER);
+    CHECK(sportType(NULL,"US: NBA TV",NULL)==BASKET);
+    CHECK(sportType(NULL,"RK: Bellator MMA",NULL)==MMA);
+    CHECK(sportType(NULL,"UFC HD",NULL)==UFC);
+    CHECK(sportType(NULL,"HBO Boxing",NULL)==BOXING);
+    CHECK(sportType(NULL,"US: nfl HD",NULL)==SPORT_NFL);
+    CHECK(sportType(NULL,"US: college football HD",NULL)==SPORT_COLLEGE_FB);
+    CHECK(sportType(NULL,"US: mlb HD",NULL)==SPORT_MLB);
+    CHECK(sportType(NULL,"US: nhl HD",NULL)==SPORT_NHL);
+    CHECK(sportType(NULL,"US: wnba HD",NULL)==SPORT_WNBA);
+    CHECK(sportType(NULL,"US: college basketball HD",NULL)==SPORT_COLLEGE_HOOPS);
+    CHECK(sportType(NULL,"US: tennis HD",NULL)==SPORT_TENNIS);
+    CHECK(sportType(NULL,"US: formula 1 HD",NULL)==SPORT_FORMULA_1);
+    CHECK(sportType(NULL,"US: nascar HD",NULL)==SPORT_MOTORSPORTS);
+    CHECK(sportType(NULL,"US: wwe HD",NULL)==SPORT_WRESTLING);
+    CHECK(sportType(NULL,"US: golf HD",NULL)==SPORT_GOLF);
+    CHECK(sportType(NULL,"US: cricket HD",NULL)==SPORT_CRICKET);
+    CHECK(sportType(NULL,"US: rugby HD",NULL)==SPORT_RUGBY);
+    CHECK(sportType(NULL,"US: baseball HD",NULL)==SPORT_BASEBALL);
+    CHECK(sportType(NULL,"US: hockey HD",NULL)==SPORT_HOCKEY);
+    CHECK(sportType(NULL,"US: basketball HD",NULL)==SPORT_BASKETBALL);
+    CHECK(sportType(NULL,"US: volleyball HD",NULL)==SPORT_VOLLEYBALL);
+    CHECK(sportType(NULL,"US: cycling HD",NULL)==SPORT_CYCLING);
+    CHECK(sportType(NULL,"US: darts HD",NULL)==SPORT_DARTS);
+    CHECK(sportType("Cricket Premier League","ESPN",NULL)==SPORT_CRICKET);
+    CHECK(sportType("WNBA Basketball","NBA TV",NULL)==SPORT_WNBA);
+    CHECK(sportType(NULL,"ESPN","NCAAF")==SPORT_COLLEGE_FB);
+    CHECK(homeGameNow("Live Formula 1 qualifying","One",10,20,15));
+    CHECK(!homeGameNow("NFL highlights","ESPN",10,20,15));
+    CHECK(!sportType(NULL,"Commanders at Jaguars",NULL));
+    CHECK(!sportUnavailable("LIVE | Hawks vs Bulls | Tue 29 Dec 18:00 EST",1798592400));
+    CHECK(sportUnavailable("LIVE | A vs B | Sun 06 Dec 19:00 EST",1798592400));
+    CHECK(!providerLive("UFC 01 start:2026-12-20 02:55:00 stop:2026-12-20 08:00:00",1798592400));
+    CHECK(providerLive("LIVE | NBA | Knicks vs Suns",1798592400));
+    CHECK(sportUnavailable("NO EVENT STREAMING NOW - | US: Soccer",1798592400));
+    CHECK(homeGameNow("A vs B","ESPN",10,20,10));
+    CHECK(homeGameNow("Fútbol en vivo","One",10,20,19));
+    CHECK(!homeGameNow("A vs B","ESPN",10,20,20));
+    CHECK(!homeGameNow("A vs B","ESPN",10,20,9));
+    CHECK(!homeGameNow("Replay A vs B","ESPN",10,20,11));
+    CHECK(!homeGameNow("News Live","Sports",10,20,11));
+    CHECK(!homeGameNow("Live","Movies",10,20,11));
     homeComputeIptv(&home, &channels, &list, &lib, c.film_groups, c.film_group_count);
 
     // Recently watched, News, Sports; Films, Series; Action, Comedy (not Empty: no films in it).
@@ -114,6 +199,17 @@ static void testRows(void)
     CHECK(v.home_cols[films + 1].cursor == 2);  // Films moved down one, its place with it.
     CHECK(homeFindRow(&home, &before.rows[0]) == 0 && homeFindRow(&before, &home.rows[1]) == -1);
 
+    static ResumeList progress;
+    progress.count = 1;
+    snprintf(progress.items[0].path, sizeof(progress.items[0].path), "%s", lib.items[lib.films[0]].path);
+    homeIptvHighlights(&home, &lib, &progress, NULL);
+    CHECK(home.count == 9 && home.rows[0].kind == HOME_CONTINUE);
+    CHECK(home.rows[0].items[0].index == lib.films[0]);
+    CHECK(home.rows[1].kind == HOME_FILMS && home.rows[2].kind == HOME_SERIES);
+    CHECK(home.rows[3].kind == HOME_CHANNELS_RECENT && home.rows[4].kind == HOME_CHANNELS_FAVORITES);
+    CHECK(!strcmp(homeRowName(&home.rows[1]), "Recently added movies"));
+    CHECK(!strcmp(homeRowName(&home.rows[2]), "Series picks"));
+
     // No list: only the films and series.
     IptvList none;
     memset(&none, 0, sizeof(none));
@@ -124,6 +220,22 @@ static void testRows(void)
 
     iptvHomeFree(&channels);
     iptvHomeFree(&no_channels);
+
+    // The newest representative of each category precedes repeat categories.
+    LibraryShow picks[] = {{.group=3}, {.group=3}, {.group=2}};
+    LibraryRef recent[] = {{true,0}, {true,1}, {true,2}};
+    LibraryItem episode = {.path="xtream:series/17.mp4", .show=0};
+    Library sample = {.shows=picks, .show_count=3, .recent=recent, .recent_count=3, .items=&episode, .count=1};
+    homeComputeIptv(&home, &no_channels, &none, &sample, NULL, 0);
+    homeIptvHighlights(&home, &sample, NULL, NULL);
+    CHECK(home.count == 1 && home.rows[0].count == 3);
+    CHECK(home.rows[0].items[0].index == 0 && home.rows[0].items[1].index == 2 && home.rows[0].items[2].index == 1);
+    progress.count = 0;
+    resumeRemember(&progress, episode.path, 90000000000LL, 240000000000LL);
+    homeComputeIptv(&home, &no_channels, &none, &sample, NULL, 0);
+    homeIptvHighlights(&home, &sample, &progress, NULL);
+    CHECK(home.count == 2 && home.rows[0].kind == HOME_CONTINUE);
+    CHECK(home.rows[1].count == 2 && home.rows[1].items[0].index == 1 && home.rows[1].items[1].index == 2);
     iptvListFree(&list);
     libraryFree(&lib);
     xtreamCatalogFree(&c);

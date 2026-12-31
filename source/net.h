@@ -35,6 +35,7 @@ typedef struct {
     long stall_s;                 // Gives up connecting, or with no data, after this; 0: the usual.
     long quiet_s;                 // With no data, gives up after this instead (a server that works
                                   // before it answers); connecting still gives up as stall_s says. 0: none.
+    bool no_redirect;             // Keep a local conversion request on the exact host.
     bool accept_json;             // Asks for JSON (Plex answers XML otherwise).
     bool any_certificate;         // Takes any https certificate (an IPTV list with Certificate check off).
     const StreamHeaders *stream;  // The Referer, User-Agent and Origin a stream asks for; may be NULL.

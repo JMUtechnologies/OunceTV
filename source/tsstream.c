@@ -35,6 +35,8 @@ static struct {
     long long base, end;
     TsReader readers[READERS];
     bool ended, failed, quit;
+    bool vod, readers_ready;
+    int64_t vod_start_ns, vod_duration_ns;
     volatile bool cancel;     // Stops the transfer (stopping).
     char error[160];
     long status;              // The server's answer to the first request.
@@ -80,6 +82,10 @@ static bool onBytes(const void *data, size_t size, void *user)
         long long room = (long long)TS_WINDOW - (g.end - g.base);
         if (room == 0) {
             long long keep_from = slowest();
+            // Demuxers attach sequentially. Keep the beginning for audio until
+            // both readers have opened. Bound probing so one cannot pin the ring.
+            if (g.vod && !g.readers_ready && keep_from < (long long)TS_WINDOW)
+                keep_from = 0;
             if (keep_from > g.base) {  // What every reader has passed goes.
                 g.base = keep_from;
                 continue;
@@ -114,6 +120,11 @@ static void *streamThread(void *arg)
         q.stall_s = g.end > 0 ? STALL_S : START_TIMEOUT_S;
         q.any_certificate = g.any_certificate;
         q.stream = &g.stream;
+        q.no_redirect = g.vod;
+        if (g.vod) {
+            q.stall_s = 4;
+            q.quiet_s = 20;
+        }
         long status = 0;
         char error[NET_ERROR_MAX] = "";
         long long before = g.end;
@@ -121,7 +132,7 @@ static void *streamThread(void *arg)
         pthread_mutex_lock(&g.lock);
         if (!g.status)
             g.status = status;
-        bool again = !g.quit && g.end > 0 && tries < RECONNECTS;  // It played, then dropped: picked up again.
+        bool again = !g.vod && !g.quit && g.end > 0 && tries < RECONNECTS;  // VOD must not restart on EOF.
         if (g.end > before)
             tries = 0;
         if (!again) {
@@ -152,11 +163,13 @@ void tsStreamStop(void)
     pthread_join(g.thread, NULL);
     free(g.buf);
     g.buf = NULL;
+    memset(g.url, 0, sizeof(g.url));
     g.running = false;
 }
 
-TsStart tsStreamStart(const char *url, bool any_certificate, const StreamHeaders *stream,
-                      const volatile bool *cancel, char *error, size_t error_size)
+static TsStart startStream(const char *url, bool any_certificate, const StreamHeaders *stream,
+                           const volatile bool *cancel, char *error, size_t error_size,
+                           bool vod, int64_t start_ns, int64_t duration_ns)
 {
     pthread_once(&g_once, initLock);
     tsStreamStop();
@@ -168,6 +181,10 @@ TsStart tsStreamStart(const char *url, bool any_certificate, const StreamHeaders
     else
         memset(&g.stream, 0, sizeof(g.stream));
     g.base = g.end = 0;
+    g.vod = vod;
+    g.readers_ready = false;
+    g.vod_start_ns = start_ns;
+    g.vod_duration_ns = duration_ns;
     memset(g.readers, 0, sizeof(g.readers));
     g.ended = g.failed = g.quit = g.cancel = false;
     g.error[0] = '\0';
@@ -178,6 +195,7 @@ TsStart tsStreamStart(const char *url, bool any_certificate, const StreamHeaders
     if (!g.buf || pthread_create(&g.thread, NULL, streamThread, NULL) != 0) {
         free(g.buf);
         g.buf = NULL;
+        memset(g.url, 0, sizeof(g.url));
         snprintf(error, error_size, "%s", T("Out of memory"));
         return TS_FAILED;
     }
@@ -207,10 +225,76 @@ TsStart tsStreamStart(const char *url, bool any_certificate, const StreamHeaders
     else if (status >= 400)
         snprintf(error, error_size, T("The channel's server answered %ld."), status);
     else if (got)
-        snprintf(error, error_size, "%s", T("This channel's stream isn't MPEG-TS or HLS: KaiVideo can't play it."));
+        snprintf(error, error_size, "%s", T("This channel's stream isn't MPEG-TS or HLS: OunceTV can't play it."));
     else
         snprintf(error, error_size, "%s", why[0] ? why : T("The channel doesn't answer: it may be off the air."));
     return TS_FAILED;
+}
+
+TsStart tsStreamStart(const char *url, bool any_certificate, const StreamHeaders *stream,
+                      const volatile bool *cancel, char *error, size_t error_size)
+{
+    return startStream(url, any_certificate, stream, cancel, error, error_size, false, 0, 0);
+}
+
+TsStart tsStreamStartVod(const char *url, int64_t start_ns, int64_t duration_ns,
+                         const volatile bool *cancel, char *error, size_t error_size)
+{
+    if (!url || strlen(url) >= sizeof(g.url) || start_ns < 0 || duration_ns < 0 ||
+        (duration_ns > 0 && start_ns >= duration_ns)) {
+        if (error && error_size) snprintf(error, error_size, "%s", "Invalid VOD timeline.");
+        return TS_FAILED;
+    }
+    return startStream(url, false, NULL, cancel, error, error_size, true, start_ns, duration_ns);
+}
+
+bool tsStreamIsVod(void) { return g.running && g.vod; }
+int64_t tsStreamVodStartNs(void) { return tsStreamIsVod() ? g.vod_start_ns : 0; }
+int64_t tsStreamVodDurationNs(void) { return tsStreamIsVod() ? g.vod_duration_ns : 0; }
+bool tsStreamVodFailed(void)
+{
+    pthread_once(&g_once, initLock);
+    pthread_mutex_lock(&g.lock);
+    bool failed = g.running && g.vod && g.failed;
+    pthread_mutex_unlock(&g.lock);
+    return failed;
+}
+
+void tsStreamVodReadersReady(void)
+{
+    if (!tsStreamIsVod())
+        return;
+    pthread_mutex_lock(&g.lock);
+    g.readers_ready = true;
+    pthread_cond_broadcast(&g.changed);
+    pthread_mutex_unlock(&g.lock);
+}
+
+static long long vodAhead(void)
+{
+    long long at = g.base;
+    for (int i = 0; i < READERS; i++)
+        if (g.readers[i].used && g.readers[i].pos > at)
+            at = g.readers[i].pos;
+    return g.end - at;
+}
+
+double tsStreamVodAheadMB(void)
+{
+    if (!tsStreamIsVod())
+        return -1;
+    pthread_mutex_lock(&g.lock);
+    double mb = vodAhead() / 1e6;
+    pthread_mutex_unlock(&g.lock);
+    return mb;
+}
+
+bool tsStreamVodBuffered(void)
+{
+    pthread_mutex_lock(&g.lock);
+    bool ready = g.ended || g.failed || vodAhead() >= (2 << 20);
+    pthread_mutex_unlock(&g.lock);
+    return ready;
 }
 
 bool tsStreamIsLocation(const char *location)
@@ -260,6 +344,8 @@ bool tsStreamOpenInput(AVFormatContext **fmt, AVIOContext **io)
         if (!g.readers[i].used) {
             r = &g.readers[i];
             r->used = true;
+            if (g.vod && g.readers[0].used && g.readers[1].used)
+                g.readers_ready = true;
             r->pos = g.base;  // From the start kept: picture and sound begin at the same place.
         }
     pthread_mutex_unlock(&g.lock);
@@ -275,6 +361,10 @@ bool tsStreamOpenInput(AVFormatContext **fmt, AVIOContext **io)
         return false;
     }
     (*io)->seekable = 0;
+    if (g.vod) {
+        (*fmt)->probesize = 1 << 20;
+        (*fmt)->max_analyze_duration = 1500000;
+    }
     (*fmt)->pb = *io;
     (*fmt)->flags |= AVFMT_FLAG_CUSTOM_IO;
     const AVInputFormat *ts = av_find_input_format("mpegts");

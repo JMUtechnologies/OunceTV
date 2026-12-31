@@ -68,6 +68,14 @@ static void testLines(void)
     CHECK(hasLine(lines, n, "Network: 7.8 Mb/s"));
     CHECK(hasLine(lines, n, "Ready ahead: 9.5 s"));
 
+    StatsInfo mac = converted;
+    mac.source = STATS_MAC;
+    mac.ahead_s = -1;
+    mac.ahead_mb = 3.1;
+    n = statsFormat(&mac, lines);
+    CHECK(hasLine(lines, n, "Playing: Mac relay (up to 1080p)"));
+    CHECK(hasLine(lines, n, "Ready ahead: 3 MB"));
+
     StatsInfo card = {
         .source = STATS_CARD,
         .video = "HEVC (H.265) 1920x1080, 24 fps, software",

@@ -2,6 +2,7 @@
 // app_library.c (the library's screens, the Files tab and the choice of
 // the library folder).
 #pragma once
+#include "livefilter.h"
 
 #include <pthread.h>
 #include <stdbool.h>
@@ -59,6 +60,8 @@ struct App {
     char queued_path[BROWSER_PATH_MAX];
     bool open_from_start;       // Not from where it was left.
     int64_t open_at_ns;         // From here (opened again, for another quality or sound); 0: as usual.
+    int64_t open_duration_ns;   // Original library duration for a finite TS conversion.
+    bool open_relay, relay_fallback;
     int64_t open_start_ns;      // Where playback will begin: a conversion starts there.
     uint64_t open_asked;        // When the opening began, for the log.
     int next_audio_plus1;       // The server's number of the sound to open with, plus 1; 0: its choice.
@@ -128,6 +131,7 @@ struct App {
     IptvList iptv;
     IptvGuide iptv_guide;
     unsigned iptv_seen;         // The load whose result was taken.
+    LiveFilter live_filter;
     int iptv_group;             // An index of its groups, -1 for all its channels.
     XtreamCatalog xtream;       // An Xtream account's films and series (app_xtream.c).
     int xtream_group[GRID_COLLECTIONS];   // The category Films and Series show (by grid), plus 1; 0 for all,
@@ -186,6 +190,7 @@ struct App {
     char library_root[LIBRARY_PATH_MAX];  // "" until one is chosen.
     Library library;
     Home home;
+    Discovery discovery;
     LibView view;
     bool picking;               // Choosing the library folder.
     Browser picker;
@@ -248,6 +253,10 @@ void appUpdatesValue(const App *app, int row, char *out, size_t size);
 // shows until it plays. False (with a message) if it can't even start.
 bool appStartVideo(App *app, const char *path, const char *name, uint64_t now);
 // Builds a file's path in KaiVideo's own folder.
+extern char ounceSlots[5];
+void ounceBridgeStart(void);
+void ounceBridgeStop(void);
+uint64_t ounceBridgeInput(App *app,uint64_t now,bool local);
 void appConfigPath(char *out, size_t size, const char *name);
 // Where downloads go while no library folder is chosen: in KaiVideo's own folder.
 void appDownloadsFolderFirstRun(char *out, size_t size);
@@ -361,6 +370,7 @@ void appXtreamInstall(App *app);
 void appXtreamUpdate(App *app);
 void appXtreamExit(App *app);
 // What Films and Series show after the library or the category changed (appLibraryRefreshHome).
+bool catalogInput(App *app,uint64_t pressed);
 void appXtreamApplyGroups(App *app);
 // Whether Films or Series is shown with categories to choose from (Y opens them).
 bool appXtreamHasGroups(const App *app);

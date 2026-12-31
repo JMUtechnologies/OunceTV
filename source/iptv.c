@@ -183,6 +183,8 @@ bool iptvParseM3u(const char *text, size_t length, IptvList *out)
             if (!next.name[0])
                 attribute(line, name, "tvg-name", next.name, sizeof(next.name));
             attribute(line, name, "tvg-id", next.epg_id, sizeof(next.epg_id));
+            attribute(line, name, "tvg-country", next.country, sizeof(next.country));
+            attribute(line, name, "tvg-language", next.language, sizeof(next.language));
             attribute(line, name, "tvg-logo", next.logo, sizeof(next.logo));
             attribute(line, name, "tvg-chno", next.number, sizeof(next.number));
             attribute(line, name, "group-title", group, sizeof(group));
@@ -513,6 +515,35 @@ bool xtreamParseCategories(const char *json, IptvList *list)
     return true;
 }
 
+static void collapseGroups(IptvList *list)
+{
+    int map[IPTV_GROUPS_MAX], used=0;
+    for(int i=0;i<list->group_count;i++) {
+        IptvGroup group=list->groups[i];
+        char *s=group.name;
+        const char *suffix[]={" RAW"," HD"," FHD"," 4K"," UHD"," SD"," 60fps"," 30fps"," 1080p"," 720p"," ᴴᴰ"," ᴿᴬᵂ"," ⁶⁰ᶠᵖˢ"};
+        for(char *p=s+1;*s && *p;p++) {
+            for(size_t k=0;k<sizeof(suffix)/sizeof(*suffix);k++) {
+                size_t n=strlen(suffix[k]);
+                if(!strncasecmp(p,suffix[k],n) && (!p[n] || p[n]==' ' || p[n]=='/')) {
+                    *p=0; break;
+                }
+            }
+            if(!*p) break;
+        }
+        size_t n=strlen(s);
+        while(n && s[n-1]==' ') s[--n]=0;
+        int k=0;
+        while(k<used && strcasecmp(list->groups[k].name,s)) k++;
+        if(k==used) list->groups[used++]=group;
+        else list->groups[k].count+=group.count;
+        map[i]=k;
+    }
+    for(int i=0;i<list->count;i++) if(list->channels[i].group>=0)
+        list->channels[i].group=map[list->channels[i].group];
+    list->group_count=used;
+}
+
 bool xtreamParseLive(const char *json, const XtreamAccount *a, IptvList *list)
 {
     json_t *root = json ? json_loads(json, 0, NULL) : NULL;
@@ -544,6 +575,9 @@ bool xtreamParseLive(const char *json, const XtreamAccount *a, IptvList *list)
         snprintf(c->name, sizeof(c->name), "%s", name);
         if (!xtreamStreamUrl(a, "live", id, "m3u8", c->url, sizeof(c->url)))
             continue;
+        text(item, "country", c->country, sizeof(c->country));
+        text(item, "language", c->language, sizeof(c->language));
+        c->added = number(item, "added");
         text(item, "stream_icon", c->logo, sizeof(c->logo));
         if (!isWebUrl(c->logo))
             c->logo[0] = '\0';
@@ -556,12 +590,14 @@ bool xtreamParseLive(const char *json, const XtreamAccount *a, IptvList *list)
         for (int g = 0; g < list->group_count && category[0]; g++)
             if (!strcmp(list->groups[g].id, category)) {
                 c->group = g;
+                snprintf(c->qualityLabel,sizeof(c->qualityLabel),"%s",list->groups[g].name);
                 list->groups[g].count++;
                 break;
             }
         list->count++;
     }
     json_decref(root);
+    if(ok) collapseGroups(list);
     if (!ok)
         iptvListFree(list);
     return ok;

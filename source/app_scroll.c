@@ -44,7 +44,7 @@ static bool scrollTarget(App *app, int px)
         v->home_row = app->scroll_row;  // The row a finger moves along is the one chosen.
         return libviewHomeRowScrollPx(v, &app->home, app->scroll_row, px);
     case SCROLL_GRID:
-        return grid >= 0 && scrollPx(&v->grid[grid], px, LIBVIEW_GRID_ROW_PX, LIBVIEW_GRID_ROWS, LIBVIEW_COLS,
+        return grid >= 0 && scrollPx(&v->grid[grid], px, browseHeight(v,grid), browseRows(v,grid), browseCols(v,grid),
                                             libviewGridCount(v, &app->library, grid));
     case SCROLL_EPISODES:
         libviewSeasonRange(&app->library, v->show, v->season, &first, &count);
@@ -52,7 +52,7 @@ static bool scrollTarget(App *app, int px)
     case SCROLL_RESULTS:
         return scrollPx(&v->results_scroll, px, LIBVIEW_LIST_ROW_PX, LIBVIEW_LIST_ROWS, 1, v->result_count);
     case SCROLL_FILES: return app->scroll_browser && browserScrollPx(app->scroll_browser, px, UI_ROW_H, UI_ROWS);
-    case SCROLL_LIVE: return scrollPx(&v->live, px, LIBVIEW_LIVE_ROW_PX, LIBVIEW_LIVE_ROWS, 1, app->live.count);
+    case SCROLL_LIVE: return scrollPx(&v->live, px, v->iptv && !v->timeline ? 74 : LIBVIEW_LIVE_ROW_PX, v->iptv && !v->timeline ? 7 : LIBVIEW_LIVE_ROWS, 1, app->live.count);
     case SCROLL_DOWNLOADS: return v->tab == TAB_DOWNLOADS && appDownloadsScrollPx(app, px);
     case SCROLL_IPTV_HOME: return appIptvHomeScrollPx(app, px);
     case SCROLL_IPTV_ROW: return appIptvHomeRowScrollPx(app, app->scroll_row, px);

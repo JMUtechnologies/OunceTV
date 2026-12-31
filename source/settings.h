@@ -72,6 +72,8 @@ typedef enum {
     SETTING_FASTER_4K,      // Lighter deblocking for 4K on the CPU: off, when needed, always (swframe.h).
     SETTING_HDR,            // HDR videos brought down to SDR colors (hdr.h).
     SETTING_PLEX_PROFILE,   // The Plex Home profile in use: A opens the profiles to switch to another.
+    SETTING_IPTV_RELAY_CONVERT, // Mac-assisted Xtream movie and episode playback.
+    SETTING_OUNCE_SLOTS,
     SETTING_COUNT,
 } SettingRow;
 
@@ -89,6 +91,8 @@ typedef enum {
     SETTINGS_PAGE_ADDONS,
     SETTINGS_PAGE_COUNT
 } SettingsPage;
+
+typedef enum { RELAY_ORIGINAL, RELAY_ALWAYS, RELAY_AUTO, RELAY_MODE_COUNT } RelayMode;
 
 // Settings' "Faster 4K", as swframe.h's SwframeFast.
 typedef enum { FASTER_4K_OFF, FASTER_4K_WHEN_NEEDED, FASTER_4K_ALWAYS, FASTER_4K_COUNT } Faster4k;
@@ -118,6 +122,7 @@ typedef struct {
     bool use_jellyfin;                   // The library comes from the media server.
     bool use_network;                    // Not a server's: the network folder's (dav.h), not the card's.
     bool use_iptv;                       // The IPTV list's view (iptv.h): its Live TV.
+    RelayMode iptv_relay_convert;        // Only on the configured Mac Ethernet relay.
     bool use_addons;                     // The Stremio addons' view (stremio.h).
     bool welcomed;                       // The first run's welcome was answered ("Later" or a source set).
     int server_kind;                     // ServerKind: the one Settings' Media server page is for.

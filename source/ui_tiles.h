@@ -9,8 +9,8 @@
 #include "library.h"
 #include "resume.h"
 
-#define TILE_CASE_W 116   // An upright case, about a DVD's shape.
-#define TILE_CASE_H 174
+#define TILE_CASE_W 154   // An upright case, about a DVD's shape.
+#define TILE_CASE_H 231
 #define TILE_WIDE_W 246   // A wide picture, and its two lines under it.
 #define TILE_WIDE_H 138
 #define TILE_WIDE_TEXT_H 40

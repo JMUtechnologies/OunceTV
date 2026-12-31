@@ -81,7 +81,7 @@ static void readCatalog(NetClient *c, Job *j, int addon, int catalog)
         l->received = l->count;
         l->more = d->skip;
         snprintf(l->type, sizeof(l->type), "%s", d->type);
-        const char *kind = !strcmp(d->type, "series") ? T("Series") : T("Films");
+        const char *kind = !strcmp(d->type, "series") ? T("Series") : T("Movies");
         if (addons > 1)
             snprintf(l->title, sizeof(l->title), "%s \xC2\xB7 %s \xC2\xB7 %s", d->name, kind, a->name);
         else

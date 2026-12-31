@@ -95,6 +95,13 @@ bool libraryAddRemote(Library *lib, const char *path, const VideoName *name, int
     item->series_overview =
         remote->series_overview && remote->series_overview[0] ? strdup(remote->series_overview) : NULL;
     item->backdrop = remote->backdrop && remote->backdrop[0] ? strdup(remote->backdrop) : NULL;
+    item->mature=remote->mature;
+    item->uhd=remote->uhd;
+    item->hdr=remote->hdr;
+    item->sourceSeries=remote->sourceSeries;
+    item->rating=remote->rating;
+    item->popularity=remote->popularity;
+    memcpy(item->language,remote->language,3);
     item->favorite = remote->favorite;
     int collection = remote->in_collection - 1;
     item->collection = collection >= 0 && collection < lib->collection_count ? collection : -1;
@@ -290,6 +297,12 @@ static void buildLocked(Library *lib)
         if (item->name.is_episode) {
             episodes[episode_count].item = (int)i;
             namingKey(item->name.show, episodes[episode_count].key, NAMING_MAX);
+            if (item->sourceSeries) {
+                char *key=episodes[episode_count].key;
+                size_t n=strlen(key);
+                if(n>NAMING_MAX-24) n=NAMING_MAX-24;
+                snprintf(key+n,NAMING_MAX-n,"\001%lld",item->sourceSeries);
+            }
             episode_count++;
         } else {
             lib->films[lib->film_count++] = (int)i;
@@ -749,11 +762,14 @@ int libraryNextEpisode(const Library *lib, int item)
     return -1;
 }
 
-static bool holds(const char *name, const char *query_key)
+static int matchRank(const char *name, const char *query_key)
 {
     char key[NAMING_MAX];
     namingKey(name, key, sizeof(key));
-    return strstr(key, query_key) != NULL;
+    const char *hit = strstr(key, query_key);
+    if (!hit) return -1;
+    if (hit != key) return 2;
+    return strcmp(key, query_key) ? 1 : 0;
 }
 
 size_t librarySearch(const Library *lib, const char *query, LibraryRef *out, size_t max)
@@ -762,17 +778,31 @@ size_t librarySearch(const Library *lib, const char *query, LibraryRef *out, siz
     namingKey(query, key, sizeof(key));
     if (!key[0])
         return 0;
-    size_t n = 0;
-    for (size_t i = 0; i < lib->show_count && n < max; i++)
-        if (holds(lib->shows[i].name, key))
-            out[n++] = (LibraryRef){true, (int)i};
-    for (size_t i = 0; i < lib->film_count && n < max; i++)
-        if (holds(lib->items[lib->films[i]].name.title, key))
-            out[n++] = (LibraryRef){false, lib->films[i]};
+    // Stable buckets keep exact titles ahead of prefix and substring matches,
+    // even when a broad query fills the result list before the best hit.
+    size_t n = 0, prefix = 0, partial = 0;
+    for (int kind = 0; kind < 2; kind++) {
+        size_t count = kind ? lib->film_count : lib->show_count;
+        for (size_t i = 0; i < count && prefix < max; i++) {
+            int id = kind ? lib->films[i] : (int)i;
+            int rank = matchRank(kind ? lib->items[id].name.title : lib->shows[id].name, key);
+            if (rank < 0) continue;
+            size_t at = rank == 0 ? prefix : rank == 1 ? partial : n;
+            if (at >= max) continue;
+            if (n < max) n++;
+            memmove(out + at + 1, out + at, (n - at - 1) * sizeof(*out));
+            out[at] = (LibraryRef){!kind, id};
+            if (rank == 0) prefix++;
+            if (rank < 2 && partial < max) partial++;
+        }
+    }
     for (size_t s = 0; s < lib->show_count && n < max; s++)
         for (int e = 0; e < lib->shows[s].count && n < max; e++) {
             int item = lib->shows[s].episodes[e];
-            if (lib->items[item].name.title[0] && holds(lib->items[item].name.title, key))
+            // The pending show row is a loading status, never an episode.
+            if (!strncmp(lib->items[item].path, "xtream:show/", sizeof("xtream:show/") - 1))
+                continue;
+            if (lib->items[item].name.title[0] && matchRank(lib->items[item].name.title, key) >= 0)
                 out[n++] = (LibraryRef){false, item};
         }
     return n;

@@ -39,6 +39,7 @@ typedef enum {
     STATS_CONVERTED,  // Converted by the server.
     STATS_NETWORK,    // A file in the network folder (dav.h).
     STATS_IPTV,       // An IPTV channel, or an Xtream account's film or episode.
+    STATS_MAC,        // Xtream movie or episode converted by the Mac.
     STATS_ADDON,      // A stream a Stremio addon gave.
 } StatsSource;
 

@@ -2,7 +2,7 @@
 
 [Back to OunceTV](../README.md)
 
-If you just want to play videos, [download the built NRO](https://github.com/JMUtechnologies/OunceTV/releases/download/v1.00-preview.1/OunceTV.nro). The following steps are for developers. See the [library versions and source locations](build-sources.md) for the packaged build.
+If you just want to play videos, [download the built NRO](https://github.com/JMUtechnologies/OunceTV/releases/download/v1.01/OunceTV.nro). The following steps are for developers. See the [library versions and source locations](build-sources.md) for the packaged build.
 
 ## Compile the Switch 2 player
 

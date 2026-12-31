@@ -21,7 +21,7 @@ static const char *const SHOWS =
 static const char *const EPISODES =
     "{\"info\":{},\"episodes\":{\"2\":[{\"id\":\"902\",\"episode_num\":1,\"title\":\"Return\",\"season\":2,"
     "\"container_extension\":\"mp4\"}],\"1\":[{\"id\":\"802\",\"episode_num\":\"2\",\"title\":\"Second\","
-    "\"container_extension\":\"mkv\",\"info\":{\"duration_secs\":1500,\"plot\":\"More kites.\"}},"
+    "\"container_extension\":\"mkv\",\"info\":{\"movie_image\":\"http://img.example/second.jpg\",\"duration_secs\":1500,\"plot\":\"More kites.\"}},"
     "{\"id\":\"801\",\"episode_num\":1,\"title\":\"First\",\"container_extension\":\"mkv\"}]}}";
 
 static void testParse(void)
@@ -71,6 +71,10 @@ static void testParse(void)
     CHECK(!lib.items[libraryFind(&lib, "xtream:movie/102.mp4")].art);
     int episode = libraryFind(&lib, "xtream:series/802.mkv");
     CHECK(episode >= 0 && lib.items[episode].runtime_ns == 1500000000000ll);
+    CHECK(lib.items[episode].art && !strcmp(lib.items[episode].art, "poster:http://img.example/second.jpg"));
+    int first_episode = libraryFind(&lib, "xtream:series/801.mkv");
+    CHECK(first_episode >= 0 && lib.items[first_episode].art &&
+          !strcmp(lib.items[first_episode].art, "poster:https://img.example/k.jpg"));
     CHECK(!strcmp(lib.items[episode].series_art, "poster:https://img.example/k.jpg"));
     int stand_in = libraryFind(&lib, "xtream:show/8");
     CHECK(stand_in >= 0 && !strcmp(lib.items[stand_in].name.title, "Failed"));
@@ -102,6 +106,23 @@ static void testLocations(void)
     CHECK(xtreamVodStreamRequest("xtream:series/9.mp4", url, sizeof(url), auth, sizeof(auth)));
     CHECK(!strcmp(url, "http://tv.example:8080/series/user/p%26ss/9.mp4") && auth[0] == '\0');
     CHECK(!xtreamVodStreamRequest("xtream:show/9", url, sizeof(url), auth, sizeof(auth)));
+    CHECK(!xtreamVodRelayRequest("xtream:movie/9.mp4", 0, url, sizeof(url)) && !url[0]);
+    strcpy(a.server, "http://192.168.2.2:8791");
+    xtreamVodSetAccount(&a, false);
+    CHECK(xtreamVodRelayRequest("xtream:movie/9.mkv", 12345678900LL, url, sizeof(url)));
+    CHECK(!strcmp(url, "http://192.168.2.2:8788/__ounce/v1/12345/movie/user/p%26ss/9.mkv"));
+    CHECK(xtreamVodRelayRequest("xtream:series/11.mp4", 0, url, sizeof(url)));
+    CHECK(!strcmp(url, "http://192.168.2.2:8788/__ounce/v1/0/series/user/p%26ss/11.mp4"));
+    CHECK(!xtreamVodRelayRequest("xtream:live/9.ts", 0, url, sizeof(url)));
+    CHECK(!xtreamVodRelayRequest("xtream:show/7", 0, url, sizeof(url)));
+    CHECK(!xtreamVodRelayRequest("xtream:movie/9.mkv", -1, url, sizeof(url)));
+    CHECK(!xtreamVodRelayRequest("xtream:movie/9.mkv", 0, url, 10) && !url[0]);
+    CHECK(xtreamTitleIsUhd("4K-D+ - A film") && xtreamTitleIsUhd("Trailer [UHD]"));
+    CHECK(xtreamTitleIsUhd("EN_2160p") && xtreamTitleIsUhd("3840x2160 test"));
+    CHECK(!xtreamTitleIsUhd("24K gold") && !xtreamTitleIsUhd("4Kids") && !xtreamTitleIsUhd("HD"));
+    strcpy(a.server, "http://192.168.2.2:87910");
+    xtreamVodSetAccount(&a, false);
+    CHECK(!xtreamVodRelayRequest("xtream:movie/9.mkv", 0, url, sizeof(url)));
     xtreamVodSetAccount(NULL, false);
 }
 
@@ -116,7 +137,7 @@ static void testCategories(void)
                                    "{\"category_id\":\"5\",\"category_name\":\"Empty\"},"
                                    "{\"category_name\":\"No id\"},{\"category_id\":\"6\"}]",
                                    &c, false));
-    CHECK(c.film_group_count == 3 && !strcmp(c.film_groups[1].name, "Comedy") && !strcmp(c.film_groups[1].id, "4"));
+    CHECK(c.film_group_count == 3 && !strcmp(c.film_groups[0].name, "Comedy") && !strcmp(c.film_groups[0].id, "4"));
     CHECK(!xtreamParseVodCategories("{}", &c, false) && c.film_group_count == 3);
     CHECK(xtreamParseFilms("[{\"name\":\"Paper Boats\",\"stream_id\":1,\"category_id\":\"4\"},"
                            "{\"name\":\"Night Desk\",\"stream_id\":2,\"category_id\":\"3\"},"
@@ -124,9 +145,9 @@ static void testCategories(void)
                            "{\"name\":\"Harbor Lights\",\"stream_id\":4,\"category_id\":\"99\"}]",
                            &c));
     CHECK(c.film_group_count == 2);  // "Empty" had none.
-    CHECK(!strcmp(c.film_groups[0].name, "Drama") && c.film_groups[0].count == 1);
-    CHECK(!strcmp(c.film_groups[1].name, "Comedy") && c.film_groups[1].count == 2);
-    CHECK(c.films[0].group == 1 && c.films[1].group == 0 && c.films[2].group == 1 && c.films[3].group == -1);
+    CHECK(!strcmp(c.film_groups[1].name, "Drama") && c.film_groups[1].count == 1);
+    CHECK(!strcmp(c.film_groups[0].name, "Comedy") && c.film_groups[0].count == 2);
+    CHECK(c.films[0].group == 0 && c.films[1].group == 1 && c.films[2].group == 0 && c.films[3].group == -1);
     CHECK(xtreamParseVodCategories("[{\"category_id\":\"8\",\"category_name\":\"Kids\"}]", &c, true));
     CHECK(xtreamParseShows("[{\"name\":\"Evening Report\",\"series_id\":7,\"category_id\":\"8\"},"
                            "{\"name\":\"Low Tide\",\"series_id\":9}]",
@@ -139,9 +160,9 @@ static void testCategories(void)
     xtreamFillLibrary(&lib, &c, "Reading", "Failed");
     libraryBuild(&lib);
     int refs[8];
-    CHECK(libraryGroupRefs(&lib, false, 1, refs, 8) == 2);  // Comedy, by title: Kite Hill, Paper Boats.
+    CHECK(libraryGroupRefs(&lib, false, 0, refs, 8) == 2);  // Comedy, by title: Kite Hill, Paper Boats.
     CHECK(!strcmp(lib.items[refs[0]].name.title, "Kite Hill") && !strcmp(lib.items[refs[1]].name.title, "Paper Boats"));
-    CHECK(libraryGroupRefs(&lib, false, 1, refs, 1) == 1);
+    CHECK(libraryGroupRefs(&lib, false, 0, refs, 1) == 1);
     CHECK(libraryGroupRefs(&lib, true, 0, refs, 8) == 1 && !strcmp(lib.shows[refs[0]].name, "Evening Report"));
     CHECK(libraryGroupRefs(&lib, true, 1, refs, 8) == 0);
 
@@ -149,8 +170,35 @@ static void testCategories(void)
     libviewInit(&v);
     libviewSetIptvTabs(&v, &lib);
     CHECK(libviewGridCount(&v, &lib, GRID_FILMS) == 4);
-    libraryGroupRefs(&lib, false, 1, refs, 8);
+    libraryGroupRefs(&lib, false, 0, refs, 8);
+    libviewBrowseJump(&v, &lib, GRID_FILMS, 1, true);
+    CHECK(v.grid[GRID_FILMS].cursor == 1);
+    libviewBrowseJump(&v, &lib, GRID_FILMS, 1, false);
+    CHECK(v.grid[GRID_FILMS].cursor == 3);
+    libviewBrowseJump(&v, &lib, GRID_FILMS, -1, false);
+    CHECK(v.grid[GRID_FILMS].cursor == 0);
+    LibraryRef hit[1];
+    CHECK(librarySearch(&lib, "Reading", hit, 1) == 0);
+    CHECK(librarySearch(&lib, "kite hill", hit, 1) == 1 && !hit[0].is_show);
+    CHECK(librarySearch(&lib, "p", hit, 1) == 1 && !hit[0].is_show &&
+          !strcmp(lib.items[hit[0].index].name.title, "Paper Boats"));
     libviewSetGridOnly(&v, GRID_FILMS, refs, 2);
+    libviewIndexLetters(&v, &lib, GRID_FILMS);
+    CHECK(v.initials[GRID_FILMS][11] == 1 && v.initials[GRID_FILMS][16] == 2);
+    libviewBrowseJump(&v, &lib, GRID_FILMS, -1, true);
+    CHECK(v.grid[GRID_FILMS].cursor == 1);
+    libviewBrowseJump(&v, &lib, GRID_FILMS, 1, true);
+    CHECK(v.grid[GRID_FILMS].cursor == 0);
+    libviewIndexLetters(&v, &lib, GRID_SERIES);
+    CHECK(v.initials[GRID_SERIES][5] > 0);
+    libviewBrowseJump(&v, &lib, GRID_SERIES, 1, true);
+    CHECK(v.grid[GRID_SERIES].cursor == 1);
+    libviewBrowseJump(&v, &lib, GRID_SERIES, 1, true);
+    CHECK(v.grid[GRID_SERIES].cursor == 0);
+    libviewBrowseJump(&v, &lib, GRID_FILMS, 1, true);
+    CHECK(v.grid[GRID_FILMS].cursor == 1);
+    libviewBrowseJump(&v, &lib, GRID_FILMS, -1, true);
+    CHECK(v.grid[GRID_FILMS].cursor == 0);
     CHECK(libviewGridCount(&v, &lib, GRID_FILMS) == 2 && libviewGridCount(&v, &lib, GRID_SERIES) == 2);
     LibraryRef r = libviewGridRef(&v, &lib, GRID_FILMS, 1);
     CHECK(!r.is_show && r.index == refs[1]);
@@ -249,5 +297,45 @@ void testXtreamVod(void)
     testParse();
     testFilmInfo();
     testLocations();
+    CHECK(xtreamPlayback("xtream:movie/1.MP4") == XT_PLAY_NATIVE);
+    CHECK(xtreamPlayback("xtream:series/2.mkv") == XT_PLAY_NATIVE);
+    CHECK(xtreamPlayback("xtream:series/3.AVI") == XT_PLAY_CONVERT);
+    CHECK(xtreamPlayback("xtream:movie/4.wmv") == XT_PLAY_CONVERT);
+    CHECK(xtreamPlayback("xtream:series/5.m3u8") == XT_PLAY_PLAYLIST);
+    CHECK(xtreamPlayback("xtream:movie/6.M3U8") == XT_PLAY_PLAYLIST);
+    CHECK(xtreamPlayback("xtream:show/7") == XT_PLAY_NATIVE);
     testCategories();
+    XtreamCatalog merged = {0};
+    const char *brands = "[{\"category_id\":1,\"category_name\":\"US | Netflix Drama\"},"
+                         "{\"category_id\":2,\"category_name\":\"NETFL1X 4K\"},"
+                         "{\"category_id\":3,\"category_name\":\"Action\"}]";
+    CHECK(xtreamParseVodCategories(brands, &merged, false));
+    CHECK(xtreamParseVodCategories(brands, &merged, true));
+    CHECK(xtreamParseFilms("[{\"stream_id\":1,\"name\":\"A\",\"category_id\":1},"
+                           "{\"stream_id\":2,\"name\":\"B\",\"category_id\":2},"
+                           "{\"stream_id\":3,\"name\":\"C\",\"category_id\":3}]", &merged));
+    CHECK(xtreamParseShows("[{\"series_id\":1,\"name\":\"X\",\"category_id\":1},"
+                           "{\"series_id\":2,\"name\":\"Y\",\"category_id\":2}]", &merged));
+    CHECK(merged.film_group_count==2 && merged.show_group_count==1);
+    CHECK(!strcmp(merged.film_groups[0].name,"Netflix") && merged.film_groups[0].count==2);
+    CHECK(merged.films[0].group==0 && merged.films[1].group==0 && merged.films[2].group==1);
+    CHECK(merged.shows[0].group==0 && merged.shows[1].group==0 && merged.show_groups[0].count==2);
+    xtreamCatalogFree(&merged);
+    const char *folders="[{\"category_id\": 1, \"category_name\": \"AMAZON KIDS\"}, {\"category_id\": 2, \"category_name\": \"AMAZON DOCU-MOVIES ⁴ᴷ ³⁸⁴⁰ᵖ\"}, {\"category_id\": 3, \"category_name\": \"AMAZON MOVIES\"}, {\"category_id\": 4, \"category_name\": \"APPLE+ SERIES\"}, {\"category_id\": 5, \"category_name\": \"APPLE+ KIDS 4K\"}, {\"category_id\": 6, \"category_name\": \"EN - ACTION\"}, {\"category_id\": 7, \"category_name\": \"Action HD\"}, {\"category_id\": 8, \"category_name\": \"EN - ACTION 4K\"}, {\"category_id\": 9, \"category_name\": \"Discovery+ SERIES\"}, {\"category_id\": 10, \"category_name\": \"DREAMWORKS ANIMATION\"}, {\"category_id\": 11, \"category_name\": \"Adult\"}]";
+    const char *titles="[{\"category_id\": 1, \"series_id\": 1, \"stream_id\": 1, \"name\": \"EN - Movie 0\", \"rating\": \"8.5\"}, {\"category_id\": 2, \"series_id\": 2, \"stream_id\": 2, \"name\": \"EN - Movie 1\", \"rating\": \"8.5\"}, {\"category_id\": 3, \"series_id\": 3, \"stream_id\": 3, \"name\": \"EN - Movie 2\", \"rating\": \"8.5\"}, {\"category_id\": 4, \"series_id\": 4, \"stream_id\": 4, \"name\": \"4K-A+ - Acapulco (2021) (US)\", \"rating\": \"8.5\"}, {\"category_id\": 5, \"series_id\": 5, \"stream_id\": 5, \"name\": \"EN - Movie 4\", \"rating\": \"8.5\"}, {\"category_id\": 6, \"series_id\": 6, \"stream_id\": 6, \"name\": \"EN - Movie 5\", \"rating\": \"8.5\"}, {\"category_id\": 7, \"series_id\": 7, \"stream_id\": 7, \"name\": \"EN - Movie 6\", \"rating\": \"8.5\"}, {\"category_id\": 8, \"series_id\": 8, \"stream_id\": 8, \"name\": \"EN - Movie 7\", \"rating\": \"8.5\"}, {\"category_id\": 9, \"series_id\": 9, \"stream_id\": 9, \"name\": \"EN - Movie 8\", \"rating\": \"8.5\"}, {\"category_id\": 10, \"series_id\": 10, \"stream_id\": 10, \"name\": \"EN - Movie 9\", \"rating\": \"8.5\"}, {\"category_id\": 11, \"series_id\": 11, \"stream_id\": 11, \"name\": \"EN - Movie 10\", \"rating\": \"8.5\"}]";
+    CHECK(xtreamParseVodCategories(folders,&merged,false));
+    CHECK(xtreamParseVodCategories(folders,&merged,true));
+    CHECK(xtreamParseFilms(titles,&merged));
+    CHECK(xtreamParseShows(titles,&merged));
+    CHECK(merged.film_group_count==6 && merged.show_group_count==6);
+    CHECK(merged.shows[0].group==merged.shows[2].group && merged.shows[3].group==merged.shows[4].group);
+    CHECK(merged.films[5].group==merged.films[7].group && merged.films[6].group==merged.films[5].group);
+    CHECK(!strcmp(merged.shows[3].name,"Acapulco") && merged.shows[3].year==2021);
+    CHECK(merged.films[10].mature && merged.films[3].rating==85 && merged.shows[4].uhd);
+    xtreamCatalogFree(&merged);
+
+    const char *charts="[{\"stream_id\": 1, \"series_id\": 1, \"name\": \"EN - Sample (2026)\", \"ounce_us_chart\": [[\"sample\", 2026, 99]]}, {\"stream_id\": 2, \"series_id\": 2, \"name\": \"Sample (2021)\", \"ounce_us_chart\": [[\"sample\", 2026, 99]]}, {\"stream_id\": 3, \"series_id\": 3, \"name\": \"Sample\", \"ounce_us_chart\": [[\"sample\", 2026, 99]]}]";
+    CHECK(xtreamParseFilms(charts,&merged));
+    CHECK(merged.films[0].popularity==99 && merged.films[1].popularity==0 && merged.films[2].popularity==0);
+    xtreamCatalogFree(&merged);
 }

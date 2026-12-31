@@ -40,6 +40,7 @@ static void testMarks(void)
     CHECK(strstr(text, "favorite\tTab here\n"));
     IptvMarks *back = malloc(sizeof(*back));
     iptvMarksRead(back, text);
+    CHECK(iptvTuneCount(back,"Alpha") == 2 && iptvTuneCount(back,"Bravo") == 1);
     CHECK(back->recent_count == m->recent_count && back->favorite_count == 1);
     CHECK(!strcmp(back->recent[3], m->recent[3]) && !strcmp(back->favorites[0], "Tab here"));
     char small[16];

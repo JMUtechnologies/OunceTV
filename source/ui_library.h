@@ -43,6 +43,11 @@ typedef enum {
     LIBHIT_SOURCE,           // The header's pill: where the library comes from.
     LIBHIT_FAVORITE,         // The details panel's or a series page's favorite button.
     LIBHIT_SKIP,             // The player's "Skip intro" button.
+    LIBHIT_LIVE_MODE,
+    LIBHIT_LIVE_SHORTCUT,
+    LIBHIT_LIVE_LETTER,
+    LIBHIT_VOD_LETTER,
+    LIBHIT_PREVIEW_PLAY,
     LIBHIT_LIVE_ROW,         // a: a Live TV channel.
     LIBHIT_LIVE_PROGRAM,     // a: a Live TV channel, b: one of its programs in the guide.
     LIBHIT_DETAILS_DOWNLOAD, // The details panel's download button.

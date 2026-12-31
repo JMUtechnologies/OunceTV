@@ -63,6 +63,7 @@ struct Audio {
     AVRational seek_time_base;
     AVPacket *pkt;
     AVFrame *frame;
+    int initial_channels;
     char description[64];
     int tracks[VIDEO_AUDIO_TRACKS];  // The file's sound streams, in order.
     int track_count, track;          // track: the one playing, an index into tracks.
@@ -115,8 +116,11 @@ struct Audio {
     int64_t primed_pts_ns;
 };
 
+bool audioSystemReady(void) { return g_ready; }
+
 bool audioSystemInit(void)
 {
+    if (g_ready) return true;
     if (R_FAILED(audoutInitialize()))
         return false;
     if (audoutGetChannelCount() != 2 || audoutGetPcmFormat() != PcmFormat_Int16 || R_FAILED(audoutStartAudioOut())) {
@@ -124,6 +128,11 @@ bool audioSystemInit(void)
         return false;
     }
     g_out_rate = audoutGetSampleRate();
+    if (!g_out_rate) {
+        audoutStopAudioOut();
+        audoutExit();
+        return false;
+    }
     g_ready = true;
     return true;
 }
@@ -752,25 +761,30 @@ Audio *audioOpen(const char *path, int track, char *error, size_t error_size)
     } else {
         a->stream = av_find_best_stream(a->fmt, AVMEDIA_TYPE_AUDIO, -1, -1, &decoder, 0);
     }
-    if (a->stream < 0) {
-        audioClose(a);
-        return NULL;
+    int preferred = a->stream;
+    if (preferred >= 0)
+        a->codec = openDecoder(a->fmt->streams[preferred], error, error_size);
+    for (int i=0; track<0 && !a->codec && i<a->track_count; i++) {
+        int candidate=a->tracks[i];
+        if (candidate==preferred) continue;
+        a->stream=candidate;
+        a->codec=openDecoder(a->fmt->streams[candidate],error,error_size);
     }
-    for (int i = 0; i < a->track_count; i++)
-        if (a->tracks[i] == a->stream)
-            a->track = i;
-    AVStream *st = a->fmt->streams[a->stream];
-    a->codec = openDecoder(st, error, error_size);
     if (!a->codec) {
         audioClose(a);
         return NULL;
     }
+    if (error_size) error[0]=0;
+    for (int i=0;i<a->track_count;i++)
+        if (a->tracks[i]==a->stream) a->track=i;
+    AVStream *st=a->fmt->streams[a->stream];
     a->time_base = st->time_base;
     a->seek_stream = av_find_best_stream(a->fmt, AVMEDIA_TYPE_VIDEO, -1, -1, NULL, 0);
     if (a->seek_stream < 0)
         a->seek_stream = a->stream;  // Sound only: its own.
     a->seek_time_base = a->fmt->streams[a->seek_stream]->time_base;
     a->seek_shift = av_rescale_q(a->input.start_us, AV_TIME_BASE_Q, a->seek_time_base);
+    a->initial_channels=st->codecpar->ch_layout.nb_channels;
     describeSound(a, st);
     for (int i = 0; i < BUFFER_COUNT; i++) {
         a->buffers[i].buffer = memalign(BUFFER_ALIGN, BUFFER_BYTES);
@@ -920,6 +934,8 @@ bool audioFinished(Audio *a)
     mutexUnlock(&a->lock);
     return finished;
 }
+
+int audioInitialChannels(const Audio *a) { return a ? a->initial_channels : 0; }
 
 int audioTrack(Audio *a)
 {

@@ -44,8 +44,8 @@ SOURCES		:=	source
 DATA		:=	data
 INCLUDES	:=	include third_party
 APP_TITLE	:=	OunceTV
-APP_AUTHOR	:=	OunceTV contributors
-APP_VERSION	:=	1.00
+APP_AUTHOR	:=	cold ak jmutechnologies
+APP_VERSION	:=	1.01
 #ROMFS	:=	romfs
 
 #---------------------------------------------------------------------------------

@@ -25,6 +25,7 @@ typedef struct {
     char ext[8];           // container_extension.
     char *plot;            // May be NULL.
     int64_t runtime_s;     // 0 if unknown.
+    char *still;          // Optional episode preview URL.
 } XtreamEpisode;
 
 // A film's details (get_vod_info), read only when its details are opened.
@@ -47,6 +48,9 @@ typedef struct {
     int group;             // Its category (an index in film_groups), -1 for none.
     XtreamInfoState info_state;
     XtreamFilmInfo info;   // Once read.
+    bool mature, uhd, hdr;
+    int rating, popularity;
+    char language[3];
 } XtreamFilm;
 
 typedef enum { XTREAM_EPISODES_UNREAD, XTREAM_EPISODES_READ, XTREAM_EPISODES_FAILED } XtreamEpisodesState;
@@ -64,6 +68,9 @@ typedef struct {
     XtreamEpisodesState state;
     XtreamEpisode *episodes;
     int episode_count;
+    bool mature, uhd, hdr;
+    int rating, popularity;
+    char language[3];
 } XtreamShow;
 
 // The provider's categories (get_vod_categories, get_series_categories) are
@@ -131,5 +138,10 @@ void xtreamVodSetAccount(const XtreamAccount *a, bool any_certificate);
 bool xtreamVodStreamRequest(const char *location, char *url, size_t url_size, char *authorization,
                             size_t auth_size);
 bool xtreamVodAnyCertificate(void);
+// Only a local Xtream account configured for this Mac may use its companion.
+bool xtreamVodRelayRequest(const char *location, int64_t start_ns, char *out, size_t size);
+typedef enum { XT_PLAY_NATIVE, XT_PLAY_PLAYLIST, XT_PLAY_CONVERT } XtPlayback;
+XtPlayback xtreamPlayback(const char *path);
+bool xtreamTitleIsUhd(const char *name);
 // The account's player_api.php address for an action (xtreamApiUrl). False if there's no account.
 bool xtreamVodApiUrl(const char *action, const char *extra, char *out, size_t size);

@@ -1,3 +1,4 @@
+#include "service_icons.h"
 #include "ui_iptvhome.h"
 
 #include <stdio.h>
@@ -45,7 +46,8 @@ static void drawChannelCard(const IptvChannel *c, const char *on_now, int x, int
     // bezel; the existing card bounds and touch targets stay unchanged.
     gfxFillRoundRect(x, y, CARD_W, CARD_H, CARD_RADIUS, COLOR_SURFACE_HI);
     gfxFillRoundRect(x + 6, y + 6, CARD_W - 12, CARD_H - 12, CARD_RADIUS - 5, COLOR_BG);
-    const uint32_t *logo = c->logo[0] ? thumbGet(c->logo, 0) : NULL;
+    const uint32_t *logo = channelCard(c->name);
+    if (!logo && c->logo[0]) logo = thumbGet(c->logo, 0);
     bool no_logo = !c->logo[0] || thumbIsNone(c->logo, 0);
     if (logo) {
         uiLibDrawPicture(logo, x + 8, y + 8, CARD_W - 16, CARD_H - 16, CARD_RADIUS - 6);

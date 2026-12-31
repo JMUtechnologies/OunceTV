@@ -43,6 +43,7 @@ void testPlexHome(void);
 void testStats(void);
 void testTrickplay(void);
 void testLiveTv(void);
+void testLiveFilter(void);
 void testDvr(void);
 void testKinetic(void);
 void testHlsMaster(void);

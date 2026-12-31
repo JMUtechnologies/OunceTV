@@ -8,6 +8,7 @@
 #include "iptv.h"
 #include "libview.h"
 #include "livetv.h"
+#include "livefilter.h"
 
 // now_s: the time (UTC); utc_offset_s: the console's clock's distance from it.
 // loading: the guide is being read for the first time. group: the IPTV
@@ -17,6 +18,11 @@
 // (R, LIBHIT_DVR_RECORD) for the program under the cursor. Programs it will record have a red dot.
 void uiDrawLiveTab(const LibView *v, const LiveGuide *guide, int64_t now_s, int64_t utc_offset_s, bool clock_24h,
                    bool loading, const char *group, bool iptv, int favorite, bool dvr);
+enum { LIVE_FIND_CHANNEL, LIVE_FIND_PROGRAMME, LIVE_FIND_COUNTRY, LIVE_FIND_LANGUAGE,
+       LIVE_FIND_QUALITY, LIVE_FIND_LIST, LIVE_FIND_PREVIEW, LIVE_FIND_CLEAR, LIVE_FIND_DONE, LIVE_FIND_ROWS };
+// A compact shortcut strip above the time axis, plus the modal filter list when requested.
+void uiLivePreview(const uint32_t *frame, const char *label);
+void uiDrawLiveFilters(const LiveFilter *filter, int count, bool active);
 // Where the guide's hours are drawn across: from x, w wide (a finger along them moves through time).
 int uiLiveGridX(void);
 int uiLiveGridW(void);
@@ -25,13 +31,17 @@ int uiLiveGridW(void);
 void uiDrawLiveChoices(const char *title, const char *line, const char *const *labels, int count, int cursor);
 // The Recordings list's top: "< title" (a tap: LIBHIT_CLOSE, back to the guide) and a summary on the right.
 void uiDrawRecordingsTop(const char *title, const char *summary);
+#define UI_CATEGORY_COLS 3
+#define UI_CATEGORY_PAGE (8 * UI_CATEGORY_COLS)
 #define UI_GROUP_ROWS 10  // Rows of a list of groups in view (a page of them).
 
 // The IPTV list's groups over the guide: row 0 is all its channels. cursor and chosen are rows.
-void uiDrawLiveGroups(const IptvList *list, int cursor, int chosen);
+void uiDrawLiveGroups(const IptvList *list, int cursor, int chosen, int active);
 // The same for any groups (an Xtream account's categories): title over them, row 0 is all of them
 // (all, with all_count in it), then each group with its count.
 void uiDrawGroupList(const char *title, const char *all, int all_count, const IptvGroup *groups, int count,
-                     int cursor, int chosen);
+                     int cursor, int chosen, bool tiles);
 // A group's pill w wide at x, y: the Y button, its name and a chevron; a tap is LIBHIT_LIVE_GROUPS.
 void uiDrawGroupPill(int x, int y, int w, const char *group);
+
+void uiLiveList(int list,const char *summary);

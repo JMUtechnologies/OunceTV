@@ -474,7 +474,7 @@ unsigned mediaFileInterrupts(void)
 
 bool mediaFileFailed(const MediaFile *f)
 {
-    return f ? f->read_failed : hlsFailed();
+    return f ? f->read_failed : hlsFailed() || tsStreamVodFailed();
 }
 
 static bool openFileInput(MediaInput *in, AVFormatContext **fmt, const char *location, int buffer_size)
@@ -534,6 +534,14 @@ bool mediaInputOpen(MediaInput *in, AVFormatContext **fmt, const char *location,
             in->start_us = start - in->skipped_us;
         if (start != AV_NOPTS_VALUE && (*fmt)->start_time != AV_NOPTS_VALUE && start > (*fmt)->start_time)
             in->sound_lead_us = start - (*fmt)->start_time;
+    } else if (in->stream && tsStreamIsVod()) {
+        in->skipped_us = tsStreamVodStartNs() / 1000;
+        int64_t start = streamsStart(*fmt);
+        if (start != AV_NOPTS_VALUE)
+            in->start_us = start - in->skipped_us;
+        int64_t duration = tsStreamVodDurationNs() / 1000;
+        if (duration > in->skipped_us)
+            (*fmt)->duration = duration - in->skipped_us;
     } else if (!strcmp((*fmt)->iformat->name, "mpegts")) {
         // A server's conversion kept on the card (its parts joined) keeps the
         // conversion's times, which don't begin at 0: its picture's start is 0.

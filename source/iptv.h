@@ -21,16 +21,22 @@ typedef struct {
     char name[IPTV_NAME_MAX];
     char url[IPTV_URL_MAX];      // The stream (http or https).
     char logo[IPTV_URL_MAX];     // May be empty.
+    int64_t added; // Provider timestamp, zero when absent.
     char epg_id[IPTV_ID_MAX];    // Its id in the guide; may be empty.
+    char country[24], language[32];
     char number[IPTV_NUMBER_MAX];
     int group;                   // An index in groups, -1 for none.
     StreamHeaders headers;       // What the list says to send along (#EXTVLCOPT, or "|" after the address).
+    char qualityLabel[IPTV_GROUP_MAX];
 } IptvChannel;
 
 typedef struct {
     char name[IPTV_GROUP_MAX];
     char id[IPTV_ID_MAX];        // Xtream's category id; "" for an M3U's.
     int count;                   // Channels in it.
+    bool mature, uhd, hdr;
+    char language[3];
+    char type[16];
 } IptvGroup;
 
 typedef struct {

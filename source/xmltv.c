@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #include <zlib.h>
 
@@ -24,7 +25,17 @@ typedef struct {
     int count;
 } Slot;
 
+typedef struct {
+    char name[128], id[128];
+    int channel;
+    bool ambiguous;
+} Alias;
+
 struct XmltvReader {
+    Alias *aliases;
+    int *fallback;
+    int exact;
+    bool bound;
     Slot *slots;                  // One per different id, sorted by id.
     int slot_count;
     int *slot_of;                 // Each channel's slot, -1 for none.
@@ -86,12 +97,134 @@ void xmltvFree(XmltvReader *r)
             free(r->slots[i].data->descs[j]);
         free(r->slots[i].data);
     }
+    free(r->aliases);
+    free(r->fallback);
     free(r->slots);
     free(r->slot_of);
     free(r->pending);
     free(r);
 }
 
+
+static void stationKey(const char *name,char *out)
+{
+    const char *colon=strchr(name,':');
+    if (colon && colon-name<=5) name=colon+1;
+    int n=0;
+    for (const unsigned char *p=(const unsigned char*)name; *p && n<127; p++) {
+        if (*p==0xe1 && p[1]==0xb4) break; // superscript quality flags
+        if (*p==0xe1 && p[1]==0xb5) break;
+        if (*p==0xca && p[1]==0xb3) break;
+        if (*p=='&' && n<124) {memcpy(out+n,"and",3);n+=3;}
+        else if (isalnum(*p) || *p>=128 || *p=='+') out[n++]=tolower(*p);
+    }
+    out[n]=0;
+    const char *suffix[]={"fullhd","1080p","720p","fhd","uhd","hd","sd","4k"};
+    for (size_t i=0;i<sizeof(suffix)/sizeof(*suffix);i++) {
+        int len=strlen(suffix[i]);
+        if (n>len+1 && !strcmp(out+n-len,suffix[i])) {out[n-len]=0;break;}
+    }
+}
+
+static int byName(const void *a,const void *b)
+{
+    return strcmp(((const Alias*)a)->name,((const Alias*)b)->name);
+}
+
+void xmltvChannelNames(XmltvReader *r,const char *const *names)
+{
+    if (!r || !names || !r->channel_count || r->started || r->aliases) return;
+    r->aliases=calloc(r->channel_count,sizeof(Alias));
+    if (!r->aliases) return;
+    for (int i=0;i<r->channel_count;i++) {
+        r->aliases[i].channel=i;
+        stationKey(names[i]?names[i]:"",r->aliases[i].name);
+    }
+    qsort(r->aliases,r->channel_count,sizeof(Alias),byName);
+}
+
+static void addAlias(XmltvReader *r,const char *name,const char *id)
+{
+    Alias key={0};
+    stationKey(name,key.name);
+    if (!key.name[0] || !id[0]) return;
+    Alias *a=bsearch(&key,r->aliases,r->channel_count,sizeof(Alias),byName);
+    if (!a) return;
+    while (a>r->aliases && !strcmp(a[-1].name,key.name)) a--;
+    for (;a<r->aliases+r->channel_count && !strcmp(a->name,key.name);a++) {
+        if (a->id[0] && strcmp(id,a->id)) a->ambiguous=true;
+        else snprintf(a->id,sizeof(a->id),"%s",id);
+    }
+}
+
+static void readStation(XmltvReader *r,const char *text,size_t len)
+{
+    XmlReader x;
+    xmlBegin(&x,text,len);
+    if (xmlNext(&x)!=XML_OPEN || strcmp(x.name,"channel")) return;
+    char id[128]="",name[128]="";
+    xmlAttr(&x,"id",id,sizeof(id));
+    bool display=false;
+    size_t used=0;
+    for (XmlToken t;(t=xmlNext(&x))!=XML_END;) {
+        if (t==XML_OPEN && !strcmp(x.name,"display-name")) {display=true;used=0;name[0]=0;}
+        else if (display && t==XML_TEXT) used=xmlTextAppend(&x,name,sizeof(name),used);
+        else if (display && t==XML_CLOSE) {addAlias(r,name,id);display=false;}
+    }
+}
+
+static void bindStations(XmltvReader *r)
+{
+    r->bound=true;
+    if (!r->aliases) return;
+    int n=r->channel_count;
+    // Reuse a sibling feed's unique ID only if XMLTV didn't provide a display match.
+    for (int i=0;i<n;) {
+        int end=i+1;
+        while (end<n && !strcmp(r->aliases[i].name,r->aliases[end].name)) end++;
+        const char *id=NULL;
+        bool many=false;
+        for (int j=i;j<end;j++) {
+            int channel=r->aliases[j].channel, k=r->slot_of[channel];
+            if (k<0) continue;
+            const char *candidate=r->slots[k].id;
+            char normalized[128];
+            stationKey(candidate,normalized);
+            if (!strcmp(normalized,r->aliases[i].name)) continue;
+            if (id && strcmp(id,candidate)) many=true;
+            id=candidate;
+        }
+        if (id && !many && *r->aliases[i].name && strlen(id)<128)
+            for (int j=i;j<end;j++)
+                if (!r->aliases[j].id[0] && !r->aliases[j].ambiguous)
+                    snprintf(r->aliases[j].id,128,"%s",id);
+        i=end;
+    }
+    r->fallback=malloc(n*sizeof(int));
+    if (!r->fallback) return;
+    for (int i=0;i<n;i++) r->fallback[i]=-1;
+    Slot *slots=realloc(r->slots,(r->slot_count+n)*sizeof(Slot));
+    if (!slots) return;
+    r->slots=slots;
+    r->exact=r->slot_count;
+    for (int i=0;i<n;i++) {
+        Alias *a=&r->aliases[i];
+        if (!a->ambiguous && a->id[0]) slots[r->slot_count++]=(Slot){.id=a->id};
+    }
+    qsort(slots+r->exact,r->slot_count-r->exact,sizeof(Slot),byId);
+    int end=r->exact;
+    for (int i=r->exact;i<r->slot_count;i++)
+        if (i==r->exact || strcmp(slots[i].id,slots[end-1].id)) slots[end++]=slots[i];
+    r->slot_count=end;
+    for (int i=0;i<n;i++) {
+        Alias *a=&r->aliases[i];
+        if (a->ambiguous || !a->id[0]) continue;
+        Slot key={.id=a->id};
+        Slot *found=bsearch(&key,slots,r->exact,sizeof(Slot),byId);
+        if (!found) found=bsearch(&key,slots+r->exact,end-r->exact,sizeof(Slot),byId);
+        if (found) r->fallback[a->channel]=(int)(found-slots);
+    }
+}
 // --- Times ---
 
 static int64_t daysFromCivil(int64_t y, int m, int d)  // Days since 1970-01-01 (Howard Hinnant's).
@@ -188,7 +321,11 @@ static void readProgramme(XmltvReader *r, const char *text, size_t length)
     xmlAttr(&x, "start", start, sizeof(start));
     xmlAttr(&x, "stop", stop, sizeof(stop));
     Slot key = {.id = channel};
-    Slot *slot = channel[0] ? bsearch(&key, r->slots, (size_t)r->slot_count, sizeof(Slot), byId) : NULL;
+    if (!r->bound) bindStations(r);
+    int n=r->aliases && r->exact ? r->exact : r->slot_count;
+    Slot *slot = channel[0] && n ? bsearch(&key,r->slots,n,sizeof(Slot),byId) : NULL;
+    if (!slot && r->slot_count>n)
+        slot=bsearch(&key,r->slots+n,r->slot_count-n,sizeof(Slot),byId);
     if (!slot)
         return;
     LiveProgram p;
@@ -231,6 +368,20 @@ static void readPending(XmltvReader *r)
     char *at = text;
     for (;;) {
         char *start = memmem(at, (size_t)(end - at), OPEN, sizeof(OPEN) - 1);
+        if (r->aliases && !r->bound) {
+            char *ch=memmem(at,(size_t)((start?start:end)-at),"<channel",8);
+            if (ch) {
+                char *close=memmem(ch,(size_t)(end-ch),"</channel>",10);
+                if (!close || (start && close>start)) {
+                    if (start || end-ch>ELEMENT_MAX) {at=ch+8;continue;}
+                    at=ch;
+                    break;
+                }
+                readStation(r,ch,(size_t)(close+10-ch));
+                at=close+10;
+                continue;
+            }
+        }
         if (!start) {
             // Nothing begins here: keep only a tail that could be the start of "<programme".
             size_t keep_tail = (size_t)(end - at) < sizeof(OPEN) ? (size_t)(end - at) : sizeof(OPEN) - 1;
@@ -324,6 +475,8 @@ bool xmltvFeed(XmltvReader *r, const void *data, size_t size)
 const LiveProgram *xmltvPrograms(const XmltvReader *r, int channel, int *count)
 {
     int slot = channel >= 0 && channel < r->channel_count ? r->slot_of[channel] : -1;
+    if (r->fallback && channel>=0 && channel<r->channel_count && (slot<0 || !r->slots[slot].count))
+        slot=r->fallback[channel];
     *count = slot >= 0 ? r->slots[slot].count : 0;
     return slot >= 0 && r->slots[slot].data ? r->slots[slot].data->programs : NULL;
 }
@@ -336,10 +489,27 @@ void xmltvKeepDescriptions(XmltvReader *r, int64_t until_s)
 const char *xmltvDescription(const XmltvReader *r, int channel, int index)
 {
     int slot = channel >= 0 && channel < r->channel_count ? r->slot_of[channel] : -1;
+    if (r->fallback && channel>=0 && channel<r->channel_count && (slot<0 || !r->slots[slot].count))
+        slot=r->fallback[channel];
     return slot >= 0 && index >= 0 && index < r->slots[slot].count ? r->slots[slot].data->descs[index] : NULL;
 }
 
 int xmltvMatched(const XmltvReader *r)
 {
     return r->matched;
+}
+
+int xmltvCoverage(const XmltvReader *r, int *recovered)
+{
+    int total=0;
+    *recovered=0;
+    if (!r) return 0;
+    for (int i=0;i<r->channel_count;i++) {
+        int count=0;
+        xmltvPrograms(r,i,&count);
+        if (!count) continue;
+        total++;
+        if (r->slot_of[i]<0 || !r->slots[r->slot_of[i]].count) (*recovered)++;
+    }
+    return total;
 }

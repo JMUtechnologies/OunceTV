@@ -324,20 +324,27 @@ const char *appFooterHelp(const App *app)
     case TAB_FILMS:
     case TAB_SERIES:
         if (app->xtream_groups_open && appXtreamHasGroups(app))
-            return T("[A] choose  [^v] category  [B] back");
+            return T("[A] choose  [^v] category  [<>] page  [B] back");
         if (appXtreamHasGroups(app))
-            return T("[A] open  [Y] categories  [ZL][ZR] tabs  [-] settings  [+] menu");
+            return T("[A] open  [Y] categories  [L][R] page  [ZL][ZR] tabs  [+] menu");
         return T("[A] open  [Y] search  [ZL][ZR] tabs  [-] settings  [+] menu");
-    case TAB_SEARCH: return T("[Y] type a search  [A] open  [ZL][ZR] tabs  [-] settings  [+] menu");
+    case TAB_SEARCH:
+        if (app->config.use_iptv)
+            return T("[Y] search  [A] open  [L][R] page  [ZL][ZR] tabs");
+        return T("[Y] type a search  [A] open  [ZL][ZR] tabs  [-] settings  [+] menu");
     case TAB_LIVE:
+        if (app->config.use_iptv && app->live_filter.open)
+            return T("[A] select  [<>] change quality or list  [B] close");
         if (appDvrHelp(app))
             return appDvrHelp(app);
         if (app->live_groups_open)
             return T("[A] choose  [^v] group  [B] back");
+        if (app->config.use_iptv && liveFilterActive(&app->live_filter))
+            return T("[A] watch  [L] filters  [B] clear filters  [R] favorite  [ZL][ZR] tabs");
         if (app->config.use_iptv && app->iptv.group_count > 0)
-            return T("[A] watch  [^v] channel  [<>] guide  [Y] groups  [R] favorite  [ZL][ZR] tabs");
+            return T("[A] watch  [L] filters  [Y] groups  [R] favorite  Click left stick for lists");
         if (app->config.use_iptv)
-            return T("[A] watch  [^v] channel  [<>] guide  [R] favorite  [ZL][ZR] tabs  [+] menu");
+            return T("[A] watch  [L] filters  [<>] guide  [R] favorite  [ZL][ZR] tabs  [+] menu");
         if (appDvrAvailable(app))
             return T("[A] watch  [^v] channel  [<>] guide  [R] record  [L] recordings  [ZL][ZR] tabs  [+] menu");
         return T("[A] watch  [^v] channel  [<>] guide  [ZL][ZR] tabs  [-] settings  [+] menu");

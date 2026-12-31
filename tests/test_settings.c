@@ -11,6 +11,15 @@ void testSettings(void)
 {
     Config c;
     configDefaults(&c);
+    CHECK(c.iptv_relay_convert == RELAY_AUTO && settingIsChoice(SETTING_IPTV_RELAY_CONVERT));
+    settingStep(&c, SETTING_IPTV_RELAY_CONVERT, 1);
+    CHECK(c.iptv_relay_convert == RELAY_ORIGINAL);
+    settingStep(&c, SETTING_IPTV_RELAY_CONVERT, 1);
+    CHECK(c.iptv_relay_convert == RELAY_ALWAYS);
+    CHECK(configReadLine(&c, "iptv_relay_convert=2") && c.iptv_relay_convert == RELAY_AUTO);
+    CHECK(configReadLine(&c, "iptv_relay_convert=9") && c.iptv_relay_convert == RELAY_ORIGINAL);
+    CHECK(configReadLine(&c, "iptv_relay_convert=0") && !c.iptv_relay_convert);
+    CHECK(configReadLine(&c, "iptv_relay_convert=1") && c.iptv_relay_convert);
     CHECK(c.thumbnails && c.subtitles == SUBTITLES_MEDIUM && c.theme == 0 && c.subtitle_style == SUBTITLE_OUTLINE);
     CHECK(c.autoplay);  // The next episode plays on its own.
 
@@ -52,10 +61,10 @@ void testSettings(void)
     CHECK(settingPageOpener(SETTINGS_PAGE_ADDONS, SERVER_JELLYFIN) == SETTING_OPEN_ADDONS);
     CHECK(settingsPageNote(SETTINGS_PAGE_ADDONS, SERVER_JELLYFIN) != NULL);
     // The IPTV list's page: its type (a choice), address, account, guide, load and forget.
-    CHECK(settingsPageRows(SETTINGS_PAGE_IPTV, false, SERVER_JELLYFIN, rows) == 8 && rows[0] == SETTING_IPTV_KIND &&
+    CHECK(settingsPageRows(SETTINGS_PAGE_IPTV, false, SERVER_JELLYFIN, rows) == 10 && rows[0] == SETTING_IPTV_KIND &&
           rows[1] == SETTING_IPTV_ADDRESS && rows[2] == SETTING_IPTV_ACCOUNT && rows[3] == SETTING_IPTV_GUIDE &&
-          rows[4] == SETTING_IPTV_CERTIFICATE && rows[5] == SETTING_IPTV_COLOR && rows[6] == SETTING_IPTV_LOAD &&
-          rows[7] == SETTING_IPTV_FORGET);
+          rows[4] == SETTING_IPTV_CERTIFICATE && rows[5] == SETTING_IPTV_COLOR && rows[6] == SETTING_IPTV_RELAY_CONVERT &&
+          rows[7] == SETTING_IPTV_LOAD && rows[8] == SETTING_IPTV_FORGET && rows[9] == SETTING_OUNCE_SLOTS);
     CHECK(settingIsChoice(SETTING_IPTV_KIND) && settingIsChoice(SETTING_IPTV_CERTIFICATE) &&
           !settingIsChoice(SETTING_IPTV_LOAD) &&
           !strcmp(settingsPageTitle(SETTINGS_PAGE_IPTV, SERVER_JELLYFIN), "IPTV") &&

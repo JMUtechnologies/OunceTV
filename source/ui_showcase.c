@@ -1,3 +1,5 @@
+#include "service_icons.h"
+#include "sports.h"
 #include "ui_showcase.h"
 
 #include <stdio.h>
@@ -87,7 +89,7 @@ static bool selected(const LibView *v, const Home *home, HeroRef *out)
     int c = v->home_cols[v->home_row].cursor;
     if (c < 0 || c >= row->count)
         return false;
-    out->ref = row->items[c];
+    out->ref = homeCard(row,c);
     out->channel = row->channels;
     return true;
 }
@@ -197,7 +199,8 @@ static Plate plateOf(const Library *lib, HeroRef h)
     if (h.channel) {
         const IptvChannel *c = &g_ch.list->channels[h.ref.index];
         p.name = c->name;
-        p.pixels = c->logo[0] ? thumbGet(c->logo, 0) : NULL;
+        p.pixels = channelCard(c->name);
+        if (!p.pixels && c->logo[0]) p.pixels = thumbGet(c->logo, 0);
         p.waiting = !p.pixels && c->logo[0] && !thumbIsNone(c->logo, 0);
         return p;
     }
@@ -503,7 +506,7 @@ static void drawHeroText(const Library *lib, const ResumeList *resume, LibraryRe
     else if (it->show >= 0)
         uiLibEpisodeLabel(it, kicker, sizeof(kicker));
     else
-        snprintf(kicker, sizeof(kicker), "%s", T("FILM"));
+        snprintf(kicker, sizeof(kicker), "%s", T("MOVIE"));
     int y = uiShowcaseDrawTitle(kicker, uiTileName(lib, ref));
     char info[256];
     infoLine(lib, ref, info, sizeof(info));
@@ -528,7 +531,7 @@ static void drawRowTitle(const HomeRow *row, int y, bool current, int cursor)
     Color color = current ? COLOR_TEXT : COLOR_DIM;
     int w = fontDraw(FONT_BOLD, ROW_TITLE_PX, MARGIN, y, homeRowName(row), color);
     int line_y = y + 12, line_x = MARGIN + w + 16;
-    gfxFillRect(line_x, line_y, GFX_WIDTH - MARGIN - line_x - (current ? 72 : 0), 1, COLOR_TRACK);
+    gfxFillRect(line_x, line_y, GFX_WIDTH - MARGIN - line_x - (current ? 180 : 0), 1, COLOR_TRACK);
     if (current) {
         gfxFillRect(line_x, line_y - 1, 28, 3, COLOR_ACCENT);
         char count[32];
@@ -546,7 +549,10 @@ static void drawChannelTile(int channel, int x, int y, bool focused)
     double progress = now.title && now.title[0] && now.end > now.start && g_ch.now_s >= now.start
                           ? (double)(g_ch.now_s - now.start) / (double)(now.end - now.start)
                           : -1;
-    uiDrawChannelTile(&g_ch.list->channels[channel], now.title, progress, x, y, focused);
+    const IptvChannel *station=&g_ch.list->channels[channel];
+    const char *label=now.title && now.title[0] ? now.title :
+        providerLive(station->name,g_ch.now_s) ? "Live • Provider listing" : "Channel • No guide";
+    uiDrawChannelTile(station, label, progress, x, y, focused);
 }
 
 static void drawRow(const LibView *v, const Library *lib, const Home *home, const ResumeList *resume, int r, int y)
@@ -564,7 +570,7 @@ static void drawRow(const LibView *v, const Library *lib, const Home *home, cons
         int x = MARGIN + (c - cols->first) * col_px - cols->offset;
         if (x >= GFX_WIDTH)
             break;
-        HeroRef h = {row->items[c], row->channels};
+        HeroRef h = {homeCard(row,c), row->channels};
         if (!refIn(lib, h))
             continue;
         bool focused = current && c == cols->cursor;
@@ -575,7 +581,7 @@ static void drawRow(const LibView *v, const Library *lib, const Home *home, cons
             double progress = ref.is_show ? -1 : uiLibWatched(lib, resume, ref.index);
             bool seen = !ref.is_show && progress < 0 && uiLibSeen(lib, ref.index);
             if (row->wide)
-                uiDrawWideTile(lib, ref, x, tile_y, focused, progress, seen, row->up_next[c] ? T("UP NEXT") : NULL);
+                uiDrawWideTile(lib, ref, x, tile_y, focused, progress, seen, c < HOME_ROW_ITEMS && row->up_next[c] ? T("UP NEXT") : NULL);
             else
                 uiDrawCaseTile(lib, ref, x, tile_y, focused, progress, seen);
         }
@@ -589,11 +595,91 @@ static void drawRow(const LibView *v, const Library *lib, const Home *home, cons
         gfxBlendRect(0, tile_y - 8, GFX_WIDTH, tile_h + 16, COLOR_BG, DIM_ALPHA);
 }
 
+// OunceTV discovery: a fixed section selector beside the current pick.
+static void drawDiscovery(const LibView *v, const Library *lib, const Home *home, HeroRef h)
+{
+    gfxFillRoundRect(MARGIN, 82, 276, 250, 19, GFX_RGB(13,21,36));
+    fontDraw(FONT_BOLD, 14, 52, 99, "OUNCE TV    /    DISCOVER", COLOR_ACCENT);
+    int vod=0;
+    while (vod<home->count && !home->rows[vod].channels) vod++;
+    int lines=vod+(home->count-vod+1)/2;
+    int focusLine=v->home_row<vod?v->home_row:vod+(v->home_row-vod)/2;
+    int firstLine=focusLine>3?focusLine-3:0;
+    if(firstLine+7>lines) firstLine=lines>7?lines-7:0;
+    if(lines>7) {
+        char page[32];
+        snprintf(page,sizeof(page),"%d / %d",v->home_row+1,home->count);
+        fontDraw(FONT_BOLD,13,242,99,page,COLOR_DIM);
+        gfxFillRoundRect(302,125,3,200,1,COLOR_TRACK);
+        gfxFillRoundRect(302,125+firstLine*200/lines,3,1400/lines,1,COLOR_ACCENT);
+    }
+    for (int r=0;r<home->count;r++) {
+        bool paired=r>=vod;
+        int line=paired?vod+(r-vod)/2:r;
+        if(line<firstLine || line>=firstLine+7) continue;
+        int height=lines>5?29:39;
+        int y=125+(line-firstLine)*height;
+        int x=43+(paired ? ((r-vod)%2)*129 : 0);
+        int w=paired ? 124 : 254;
+        bool on=r==v->home_row;
+        if (on || paired) gfxFillRoundRect(x,y,w,height-3,9,on?COLOR_ACCENT:COLOR_SURFACE_HI);
+        fontDrawClipped(FONT_BOLD,paired?14:16,x+10,y+(height-19)/2-1,w-16,homeRowName(&home->rows[r]),on?COLOR_BG:COLOR_TEXT);
+        if (!on) uiLibraryAddHit(x,y,w,height-1,LIBHIT_HOME_CARD,r,v->home_cols[r].cursor);
+    }
+    const HomeRow *row = &home->rows[v->home_row];
+    char info[256] = {0};
+    const char *title, *tag;
+    if (h.channel) {
+        UiProgram now = {0}, next = {0};
+        g_ch.programs(g_ch.ctx, h.ref.index, &now, &next);
+        const char *station=g_ch.list->channels[h.ref.index].name;
+        bool guide=now.title && now.title[0];
+        title=guide ? now.title : station;
+        tag=guide ? "ON NOW   /   GUIDE" : providerLive(station,g_ch.now_s) ? "LIVE   /   PROVIDER" : "SPORTS CHANNEL";
+        snprintf(info,sizeof(info),"%s",guide ? station : "Provider listing   •   No guide times available");
+    } else {
+        title = uiTileName(lib,h.ref);
+        tag = !strcmp(row->genre,"Trending") ? "US CHARTS" : h.ref.is_show ? "SERIES" : "MOVIE";
+        infoLine(lib,h.ref,info,sizeof(info));
+    }
+    gfxBlendRect(328,82,590,250,GFX_RGB(6,12,24),165);
+    if(!h.channel) {
+        const LibraryItem *it=&lib->items[h.ref.is_show?lib->shows[h.ref.index].episodes[0]:h.ref.index];
+        const char *plot=h.ref.is_show && it->series_overview?it->series_overview:it->overview;
+        if(plot) uiLibDrawWrapped(FONT_REGULAR,15,350,219,545,18,2,plot,COLOR_DIM);
+        char badge[85];
+        snprintf(badge,sizeof(badge),"%s%s%s",it->uhd?"4K   ":"",it->hdr?"HDR   ":"",it->rating?"Rating ":"");
+        if(it->rating) snprintf(badge+strlen(badge),sizeof(badge)-strlen(badge),"%d.%d / 10",it->rating/10,it->rating%10);
+        fontDraw(FONT_BOLD,15,520,103,badge,COLOR_ACCENT);
+        const char *key=uiLibThumbnailsOn()?uiTilePosterArt(lib,h.ref):NULL;
+        const uint32_t *poster=key?thumbGetPoster(key):NULL;
+        if(poster && it->backdrop) uiLibDrawImage(poster,200,300,1012,83,164,246,12);
+    }
+    fontDraw(FONT_BOLD, 15, 350, 103, tag, COLOR_ACCENT);
+    uiLibDrawWrapped(FONT_BOLD, 26, 350, 130, 545, 29, 2, title, COLOR_TEXT);
+    fontDrawClipped(FONT_REGULAR, 16, 350, 192, 540, info, COLOR_DIM);
+    gfxFillRoundRect(350,265,164,42,21,COLOR_ACCENT);
+    fontDrawCentered(FONT_BOLD,17,432,286,h.channel ? "A   Watch" : h.ref.is_show ? "A   Episodes" : "A   Open",COLOR_BG);
+    fontDraw(FONT_REGULAR,14,350,310,"Right stick left / right to page",COLOR_DIM);
+    if (!strcmp(row->genre,"Top Watches"))
+        fontDraw(FONT_REGULAR,15,530,276,"Based on your watched list",COLOR_DIM);
+    uiLibraryAddHit(328,82,590,250,LIBHIT_HERO,0,0);
+    if (h.channel && g_ch.favorite) {
+        bool saved = g_ch.favorite(g_ch.ctx,h.ref.index);
+        gfxFillRoundRect(530,265,204,42,21,COLOR_SURFACE_HI);
+        fontDrawCentered(FONT_BOLD,16,632,286,saved ? "R   Remove favorite" : "R   Add favorite",
+                         saved ? COLOR_ACCENT : COLOR_TEXT);
+        uiLibraryAddHit(530,265,204,42,LIBHIT_FAVORITE,0,0);
+    }
+}
+
 void uiShowcaseDraw(const LibView *v, const Library *lib, const Home *home, const ResumeList *resume)
 {
     HeroRef ref;
     if (selected(v, home, &ref) && refIn(lib, ref)) {
-        if (ref.channel)
+        if (v->iptv)
+            drawDiscovery(v, lib, home, ref);
+        else if (ref.channel)
             uiShowcaseDrawChannelText(&g_ch, ref.ref.index);
         else
             drawHeroText(lib, resume, ref.ref);

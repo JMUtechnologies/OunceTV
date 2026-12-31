@@ -2,16 +2,22 @@
 // series' page, and choosing the library folder. L and R (or ZL and ZR) change tab, Y searches, X marks an
 // episode watched, - opens Settings, + the menu.
 #include <stdio.h>
+#include <time.h>
+#include <ctype.h>
+#include <strings.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include <switch.h>
 
 #include "app.h"
+#include "sports.h"
+#include "livepreview.h"
 #include "davnet.h"
 #include "background.h"
 #include "buttons.h"
 #include "gfx.h"
+#include "font.h"
 #include "keyboard_system.h"
 #include "lang.h"
 #include "libscan.h"
@@ -58,17 +64,106 @@ static void logHome(const App *app, bool showcase)
            lib->count, lib->show_count, app->home.count);
 }
 
+static int64_t sportsRefresh;
+
+static void refreshSports(App *app, int64_t now)
+{
+    Home *home = &app->home;
+    while (home->count && home->rows[home->count-1].channels) home->count--;
+    sportsRefresh = now + 30;
+    const IptvGuide *guide = &app->iptv_guide;
+    static unsigned char types[IPTV_CHANNELS_MAX], on[IPTV_CHANNELS_MAX];
+    static const char *const labels[] = {"Live Sports", "Soccer", "NBA", "MMA", "UFC", "Boxing", "NFL", "College FB", "MLB", "NHL", "WNBA", "College Hoops", "Tennis", "Formula 1", "Motorsports", "Wrestling", "Golf", "Cricket", "Rugby", "Baseball", "Hockey", "Basketball", "Volleyball", "Cycling", "Darts"};
+    _Static_assert(sizeof(labels)/sizeof(labels[0])==SPORT_COUNT,"Home sports labels");
+    int sizes[SPORT_COUNT]={0}, starts[SPORT_COUNT]={0};
+    int total=app->iptv.count;
+    for (int i=0;i<total;i++) {
+        types[i]=on[i]=0;
+        const IptvChannel *c=&app->iptv.channels[i];
+        const char *group=c->group>=0 && c->group<app->iptv.group_count ? app->iptv.groups[c->group].name : "";
+        int count=0;
+        const LiveProgram *programs=guide->reader && i<guide->count ? xmltvPrograms(guide->reader,i,&count) : NULL;
+        const LiveProgram *game=NULL;
+        for (int j=0;j<count && programs[j].start<=now;j++)
+            if (programs[j].end>now && programs[j].title[0]) { game=&programs[j]; break; }
+        if (c->name[0]=='#' || (!game && sportUnavailable(c->name,now))) continue;
+        int k=sportType(game?game->title:NULL,c->name,group);
+        bool active=game ? homeGameNow(game->title,c->name,game->start,game->end,now) ||
+                          (k && providerEvent(game->title) && !sportUnavailable(game->title,now))
+                         : (k || strstr(group,"SOCCER PPV") || strstr(group,"SPORTS PPV")) && providerLive(c->name,now);
+        if (active) {
+            on[i]=1;
+            app->discovery.games[sizes[0]++]=(LibraryRef){false,i};
+            if (game && game->end<sportsRefresh) sportsRefresh=game->end;
+        }
+        if (k) {types[i]=k;sizes[k]++;}
+    }
+    int offset=0;
+    for (int k=0;k<SPORT_COUNT;k++) {
+        if (!sizes[k]) continue;
+        HomeRow *row=&home->rows[home->count++];
+        memset(row,0,sizeof(*row));
+        row->channels=row->wide=true;
+        row->kind=HOME_CHANNELS;
+        row->catalog=k ? app->discovery.bySport+offset : app->discovery.games;
+        row->count=sizes[k];
+        snprintf(row->genre,sizeof(row->genre),"%s",labels[k]);
+        if (k) { starts[k]=offset; offset+=sizes[k]; }
+    }
+    for (int pass=1;pass>=0;pass--)
+        for (int i=0;i<total;i++)
+            if (types[i] && on[i]==pass)
+                app->discovery.bySport[starts[types[i]]++]=(LibraryRef){false,i};
+}
+
 void appLibraryRefreshHome(App *app)
 {
-    // The Showcase (the default) or the classic rows. The IPTV list's Showcase has its channels' rows
+    // The Showcase (the default) or the classic rows. The IPTV list's Showcase has on-demand highlights
     // first; its classic Home is its channels' own (app_iptvhome.c).
     static Home before;  // As it was: rows that come or go above the cursor don't move it to another.
-    bool showcase = !app->config.home_classic;
+    bool showcase = app->config.use_iptv || !app->config.home_classic;
     memcpy(&before, &app->home, sizeof(before));
     if (showcase && app->config.use_iptv) {
-        homeComputeIptv(&app->home, &app->iptv_home, &app->iptv, &app->library, app->xtream.film_groups,
-                        app->xtream.film_group_count);
-        homeSetTiles(&app->home, app->config.home_tiles);
+        homeDiscover(&app->home, &app->discovery, &app->library, &app->watched);
+        HomeRow *watch=&app->home.rows[app->home.count];
+        homeContinueRow(watch,&app->library,&app->resume,&app->watched);
+        int keep=0;
+        for(int i=0;i<watch->count;i++) {
+            LibraryRef ref=watch->items[i];
+            if(!ref.is_show && app->library.items[ref.index].mature) continue;
+            watch->items[keep]=ref;
+            watch->up_next[keep++]=watch->up_next[i];
+        }
+        watch->count=keep;
+        if(keep) app->home.count++;
+        HomeRow *trend=&app->home.rows[app->home.count];
+        memset(trend,0,sizeof(*trend));
+        trend->kind=HOME_CATEGORY;
+        trend->catalog=app->discovery.trending;
+        snprintf(trend->genre,sizeof(trend->genre),"Trending");
+        int scores[200]={0};
+        for(size_t i=0;i<app->library.recent_count;i++) {
+            LibraryRef ref=app->library.recent[i];
+            const LibraryItem *it=&app->library.items[ref.is_show?app->library.shows[ref.index].episodes[0]:ref.index];
+            if(it->mature || it->popularity<=scores[199]) continue;
+            bool duplicate=false;
+            for(int k=0;k<trend->count;k++)
+                if(trend->catalog[k].is_show==ref.is_show && scores[k]==it->popularity) duplicate=true;
+            if(duplicate) continue;
+            int j=trend->count<200?trend->count++:199;
+            while(j>0 && scores[j-1]<it->popularity) {
+                scores[j]=scores[j-1]; trend->catalog[j]=trend->catalog[j-1]; j--;
+            }
+            scores[j]=it->popularity; trend->catalog[j]=ref;
+        }
+        if(trend->count) {
+            int slot=app->home.count>0 ? 1 : 0;
+            HomeRow saved=*trend;
+            memmove(&app->home.rows[slot+1],&app->home.rows[slot],(app->home.count-slot)*sizeof(HomeRow));
+            app->home.rows[slot]=saved;
+            app->home.count++;
+        }
+        refreshSports(app, time(NULL));
     } else if (showcase) {
         homeComputeShowcase(&app->home, &app->library, &app->resume, &app->watched);
         homeSetTiles(&app->home, app->config.home_tiles);
@@ -608,12 +703,12 @@ static void openSelected(App *app, uint64_t now)
 
 static void search(App *app, uint64_t now)
 {
-    app->view.tab = TAB_SEARCH;
-    app->view.show = -1;
     char text[LIBVIEW_QUERY_MAX];
-    switch (systemKeyboardInput(T("Search films and series"),app->view.query, text, sizeof(text),
+    switch (systemKeyboardInput(T("Search movies and series"),app->view.query, text, sizeof(text),
                                 LIBVIEW_QUERY_MAX - 1)) {
     case SYSTEM_KEYBOARD_OK:
+        app->view.tab = TAB_SEARCH;
+        app->view.show = -1;
         libviewSearch(&app->view, &app->library, text);
         appStremioSearch(app, text);  // In the Addons view, they're searched too.
         break;
@@ -734,6 +829,7 @@ static void tapInput(App *app, LibHit hit, uint64_t now)
     case LIBHIT_DOWNLOADS: appDownloadsOpen(app, now); break;
     case LIBHIT_SOURCE: appLibraryToggleSource(app, now); break;
     case LIBHIT_HOME_CARD: {
+        if (hit.a < 0 || hit.a >= app->home.count || hit.b < 0 || hit.b >= app->home.rows[hit.a].count) break;
         // The Showcase shows what a tap chose in its large picture first; a second tap opens it.
         bool chosen = v->home_row == hit.a && v->home_cols[hit.a].cursor == hit.b;
         v->home_row = hit.a;
@@ -771,13 +867,33 @@ static void tapInput(App *app, LibHit hit, uint64_t now)
 
 void appLibraryInput(App *app, uint64_t pressed, TouchEvent touch, uint64_t now)
 {
-    // Over the library the right stick moves like the d-pad too, a row or card at a time (the owner found
-    // it doing nothing on Home and the tabs' grids, and jumping a page in Files); paging is left and right.
+    if (app->view.iptv && app->view.tab == TAB_HOME && app->view.show < 0 &&
+        !pressed && touch.type == TOUCH_NONE && !app->kinetic.dragging && time(NULL) >= sportsRefresh) {
+        LibView *view=&app->view;
+        int selected=libviewSelectedChannel(view,&app->home);
+        char section[HOME_GENRE_NAME_MAX]="";
+        if (selected>=0) snprintf(section,sizeof(section),"%s",app->home.rows[view->home_row].genre);
+        refreshSports(app, time(NULL));
+        for (int r=0;r<app->home.count;r++) {
+            HomeRow *row=&app->home.rows[r];
+            if (!row->channels) continue;
+            if (view->home_cols[r].cursor>=row->count) view->home_cols[r]=(Scroll){0};
+            if (!strcmp(section,row->genre)) {
+                view->home_row=r;
+                for (int j=0;j<row->count;j++)
+                    if (homeCard(row,j).index==selected) {view->home_cols[r].cursor=j;break;}
+            }
+        }
+        if (!app->home.count) app->view.home_row = app->view.home_first_row = 0;
+        else libviewHomeMove(&app->view, &app->home, 0, 0);
+    }
+    uint64_t raw = pressed;
     pressed = buttonsRightStickAsDpad(pressed);
     if (app->app_menu != APP_MENU_NONE || app->settings_open || app->profiles != PROFILES_NONE)
         kineticStop(&app->kinetic);
     else
         appLibraryGlide(app, pressed, &touch, now);
+    if (app->view.optionsOpen && catalogInput(app,raw)) return;
     if (app->profiles != PROFILES_NONE) {  // Plex Home's profiles, over everything.
         appPlexHomeInput(app, pressed, touch, now);
         return;
@@ -825,6 +941,11 @@ void appLibraryInput(App *app, uint64_t pressed, TouchEvent touch, uint64_t now)
         return;
     }
     bool live_tab = v->tab == TAB_LIVE && v->show < 0;
+    if (live_tab && app->config.use_iptv && !app->live_groups_open &&
+        (app->live_filter.open || (raw & HidNpadButton_L))) {
+        appLiveInput(app, raw, touch, now);
+        return;
+    }
     if (live_tab && appDvrInput(app, pressed, touch, now))  // Recording: R, L, and what they open.
         return;
     if (live_tab && app->live_groups_open) {  // The IPTV list's groups take the buttons until one is chosen.
@@ -833,7 +954,13 @@ void appLibraryInput(App *app, uint64_t pressed, TouchEvent touch, uint64_t now)
     }
     // The IPTV list's Home: the Showcase (a channel under the cursor in its rows of channels), or its own.
     bool iptv_showcase = app->config.use_iptv && uiShowcaseShown(v, &app->library, &app->home, true);
-    bool iptv_home = app->config.use_iptv && v->tab == TAB_HOME && v->show < 0 && !iptv_showcase;
+    if (iptv_showcase && (raw & (HidNpadButton_StickRLeft | HidNpadButton_StickRRight))) {
+        int cols = libviewHomeCols(v, &app->home, v->home_row, NULL);
+        kineticStop(&app->kinetic);
+        libviewHomeMove(v, &app->home, raw & HidNpadButton_StickRLeft ? -cols : cols, 0);
+        return;
+    }
+    bool iptv_home = app->config.use_iptv && v->tab == TAB_HOME && v->show < 0 && !iptv_showcase && !v->showcase;
     int showcase_channel = iptv_showcase ? libviewSelectedChannel(v, &app->home) : -1;
     if ((iptv_home || showcase_channel >= 0 || (live_tab && app->config.use_iptv)) && (pressed & HidNpadButton_R)) {
         // R: the channel under the cursor in the favorites (ZR still changes tab).
@@ -858,6 +985,35 @@ void appLibraryInput(App *app, uint64_t pressed, TouchEvent touch, uint64_t now)
     app->xtream_groups_open = false;
     if (grouped && (pressed & HidNpadButton_Y)) {
         appXtreamOpenGroups(app);
+        return;
+    }
+    if (catalogInput(app,raw)) return;
+    bool catalog = v->iptv && v->show < 0 && (v->tab == TAB_FILMS || v->tab == TAB_SERIES);
+    bool results = v->iptv && v->show < 0 && v->tab == TAB_SEARCH;
+    if (catalog || results) {
+        if (raw & HidNpadButton_StickR) {
+            search(app, now);
+            return;
+        }
+        int page = (raw & (HidNpadButton_L | HidNpadButton_StickRUp)) ? -1 :
+                   (raw & (HidNpadButton_R | HidNpadButton_StickRDown)) ? 1 : 0;
+        int letter = (raw & HidNpadButton_StickRLeft) ? -1 : (raw & HidNpadButton_StickRRight) ? 1 : 0;
+        if (results && !page)
+            page = (pressed & BUTTONS_LEFT) ? -1 : (pressed & BUTTONS_RIGHT) ? 1 : 0;
+        if (page || letter) {
+            if (catalog && !page && v->catalogOptions[libviewGrid(v)][0]) {
+                v->catalogOptions[libviewGrid(v)][0]=0;
+                appXtreamApplyGroups(app);
+            }
+            if (catalog)
+                libviewBrowseJump(v, &app->library, (LibGrid)libviewGrid(v), page ? page : letter, !page);
+            else
+                libviewResultsMove(v, page * LIBVIEW_LIST_ROWS);
+            return;
+        }
+    }
+    if (v->iptv && v->show >= 0 && (raw & (HidNpadButton_StickRUp | HidNpadButton_StickRDown))) {
+        libviewShowMove(v, &app->library, 0, (raw & HidNpadButton_StickRUp) ? -LIBVIEW_LIST_ROWS : LIBVIEW_LIST_ROWS);
         return;
     }
     if (pressed & (BUTTONS_TAB_LEFT | BUTTONS_TAB_RIGHT)) {
@@ -899,7 +1055,7 @@ void appLibraryInput(App *app, uint64_t pressed, TouchEvent touch, uint64_t now)
         if (header)
             tapInput(app, hit, now);
         else
-            appLiveInput(app, pressed, touch, now);
+            appLiveInput(app, app->config.use_iptv ? raw : pressed, touch, now);
         return;
     }
     if (iptv_home) {
@@ -916,6 +1072,16 @@ void appLibraryInput(App *app, uint64_t pressed, TouchEvent touch, uint64_t now)
         appIptvToggleFavorite(app, showcase_channel, now);
     else if (hit.kind == LIBHIT_SHOW_DOWNLOAD && season_download)
         appDownloadSeason(app, v->show, v->season, now);
+    else if (catalog && hit.kind == LIBHIT_VOD_LETTER) {
+        int grid = libviewGrid(v);
+        int count = libviewGridCount(v, &app->library, grid);
+        if (grid >= 0 && grid < GRID_COLLECTIONS && hit.a >= 0 && hit.a < count) {
+            kineticStop(&app->kinetic);
+            v->grid[grid].cursor = hit.a;
+            v->grid[grid].first = hit.a / browseCols(v,grid);
+            libviewGridMove(v, grid, count, 0, 0);
+        }
+    }
     else if (hit.kind == LIBHIT_LIVE_GROUPS && grouped)
         appXtreamOpenGroups(app);
     else if (hit.kind != LIBHIT_NONE)
@@ -958,6 +1124,11 @@ static void drawShowButtons(const App *app)
 
 void appLibraryDraw(App *app, uint64_t now)
 {
+    int preview = app->config.use_iptv && app->view.tab == TAB_LIVE && app->view.show < 0 &&
+                  !app->opening && !app->player && !app->live_filter.open && !app->live_filter.preview_off &&
+                  !app->live_groups_open && !app->settings_open && app->app_menu == APP_MENU_NONE
+                      ? appLiveIptvSelected(app) : -1;
+    livePreviewTick(preview >= 0 && preview < app->iptv.count ? app->iptv.channels[preview].url : NULL, now);
     appApplyViewAccent(app);
     // Messages are said in the notice bubble (main.c draws it over everything).
     uiLibraryResetHits();
@@ -1004,7 +1175,7 @@ void appLibraryDraw(App *app, uint64_t now)
             appLiveDraw(app);
         if (app->view.iptv && app->view.tab == TAB_HOME && app->view.show < 0 &&
             !uiShowcaseShown(&app->view, &app->library, &app->home, true))
-            appIptvHomeDraw(app);
+            fontDrawCentered(FONT_BOLD, 22, 640, 340, "No picks or games on now. Open Live TV for all channels.", COLOR_DIM);
         if (app->view.tab == TAB_DOWNLOADS && app->view.show < 0)
             appDownloadsDraw(app);
         appXtreamGroupsDraw(app);

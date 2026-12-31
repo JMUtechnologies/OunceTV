@@ -71,6 +71,8 @@ void uiSettingsSetNetwork(const char *address, const char *user, bool remember, 
 }
 static const char *g_users[SERVER_KIND_COUNT] = {"", "", ""};
 static const char *g_update_now = "";
+static const char *slotLabel="1110";
+void uiOunceSlots(const char *s) { slotLabel=s; }
 static const char *g_iptv_kind = "", *g_iptv_address = "", *g_iptv_user, *g_iptv_guide = "", *g_iptv_state = "";
 static bool g_iptv_certificates = true;
 
@@ -159,6 +161,8 @@ static void rowValue(SettingRow row, const Config *c, const char *library_root, 
         snprintf(out, size, "%s", g_net_remember ? T("On") : T("Off: asked when the folder is used"));
     } else if (row == SETTING_NET_UNSIGNED) {
         snprintf(out, size, "%s", !g_net_smb ? T("Only for shared folders (SMB)") : g_net_unsigned ? T("On: not signed") : T("Off"));
+    } else if (row == SETTING_OUNCE_SLOTS) {
+        snprintf(out,size,"%c   /   %c   /   %c   /   %s",slotLabel[0],slotLabel[1],slotLabel[2],slotLabel[3]=='1'?"On":"Off");
     } else if (row == SETTING_IPTV_KIND) {
         snprintf(out, size, "%s", g_iptv_kind);
     } else if (row == SETTING_OPEN_IPTV || row == SETTING_IPTV_ADDRESS) {
@@ -292,7 +296,7 @@ void uiDrawAbout(const char *version)
     static const char *const LINES[] = {
         N_("An IPTV and media player for Switch 2 homebrew."),
         N_("Built on KaiVideo and ProsperoTV for your own media sources."),
-        N_("Live TV, films, series and program guide."),
+        N_("Live TV, movies, series and program guide."),
         "",
         N_("Includes GPL-3.0-or-later and MIT-licensed code."),
         N_("FFmpeg, libsmb2 and FriBidi under the LGPL 2.1."),

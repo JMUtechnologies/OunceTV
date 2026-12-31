@@ -33,6 +33,9 @@ bool hlsStartDirectAny(const char *url, long long max_bitrate, bool any_certific
 bool hlsDirectWasNotHls(void);
 bool hlsStartDirect(const char *url, long long max_bitrate, const volatile bool *cancel, char *error,
                     size_t error_size);
+// Growing relay VOD: use EVENT playlists until ENDLIST, and do not trim as live.
+// start_ns is an offset in the playlist's timeline, not an external session offset.
+bool hlsStartRelayVod(const char *url, int64_t start_ns, const volatile bool *cancel, char *error, size_t error_size);
 // Where the stream begins in the video: earlier places need a new start.
 int64_t hlsBaseNs(void);
 void hlsStop(void);

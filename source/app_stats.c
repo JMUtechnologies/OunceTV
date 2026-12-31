@@ -6,6 +6,7 @@
 #include "mediafile.h"
 #include "net.h"
 #include "ui_stats.h"
+#include "tsstream.h"
 
 void appStatsUpdate(App *app, uint64_t now)
 {
@@ -26,7 +27,8 @@ void appStatsDraw(const App *app)
     settingValue(&app->config, SETTING_JF_QUALITY, quality, sizeof(quality));
     bool converted = playerIsConverted(p);
     StatsInfo info = {
-        .source = converted                                                    ? STATS_CONVERTED
+        .source = tsStreamIsVod()                                              ? STATS_MAC
+                  : converted                                                  ? STATS_CONVERTED
                   : davIsLocation(app->playing_path)                           ? STATS_NETWORK
                   : iptvIsLocation(app->playing_path) || xtreamIsLocation(app->playing_path) ? STATS_IPTV
                   : stremioIsLocation(app->playing_path)                       ? STATS_ADDON
@@ -37,7 +39,7 @@ void appStatsDraw(const App *app)
         .sound = playerAudioInfo(p),
         .rates = statsRates(&app->stats),
         .ahead_s = converted ? hlsSecondsReady(playerPosition(p)) : -1,
-        .ahead_mb = converted ? -1 : mediaFileMegabytesReady(),
+        .ahead_mb = tsStreamIsVod() ? tsStreamVodAheadMB() : converted ? -1 : mediaFileMegabytesReady(),
         .speed_permille = playerSpeed(p),
         .light_deblock = playerLightDeblock(p),
     };

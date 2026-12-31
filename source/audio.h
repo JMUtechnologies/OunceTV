@@ -11,6 +11,7 @@
 typedef struct Audio Audio;
 
 // The console's audio output: once, for the whole program.
+bool audioSystemReady(void);
 bool audioSystemInit(void);
 void audioSystemExit(void);
 
@@ -49,4 +50,5 @@ bool audioFinished(Audio *a);
 // time its sound starts from (after a seek, the target or just past it).
 bool audioReadyAt(Audio *a, int64_t *pts_ns);
 // The sound track playing (as video.h counts them).
+int audioInitialChannels(const Audio *a);
 int audioTrack(Audio *a);

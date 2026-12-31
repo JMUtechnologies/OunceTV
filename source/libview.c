@@ -33,6 +33,7 @@ void libviewSetGridOnly(LibView *v, LibGrid grid, const int *refs, int count)
 {
     if (grid < 0 || grid >= GRID_COLLECTIONS)
         return;
+    memset(v->initials[grid], 0, sizeof(v->initials[grid]));
     v->only[grid] = refs;
     v->only_count[grid] = refs ? count : 0;
 }
@@ -235,18 +236,18 @@ void libviewGridMove(LibView *v, LibGrid grid, int count, int dx, int dy)
         s->cursor = s->first = 0;
         return;
     }
-    int next = s->cursor + dx + dy * LIBVIEW_COLS;
-    if (dy > 0 && next >= count && s->cursor / LIBVIEW_COLS < (count - 1) / LIBVIEW_COLS)
+    int next = s->cursor + dx + dy * browseCols(v,grid);
+    if (dy > 0 && next >= count && s->cursor / browseCols(v,grid) < (count - 1) / browseCols(v,grid))
         next = count - 1;  // Down onto a short last row.
     if (next >= 0 && next < count)
         s->cursor = next;
     s->cursor = clamp(s->cursor, 0, count - 1);
-    int row = s->cursor / LIBVIEW_COLS, rows = (count + LIBVIEW_COLS - 1) / LIBVIEW_COLS;
+    int row = s->cursor / browseCols(v,grid), rows = (count + browseCols(v,grid) - 1) / browseCols(v,grid);
     if (row < s->first)
         s->first = row;
-    if (row >= s->first + LIBVIEW_GRID_ROWS)
-        s->first = row - LIBVIEW_GRID_ROWS + 1;
-    s->first = clamp(s->first, 0, rows > LIBVIEW_GRID_ROWS ? rows - LIBVIEW_GRID_ROWS : 0);
+    if (row >= s->first + browseRows(v,grid))
+        s->first = row - browseRows(v,grid) + 1;
+    s->first = clamp(s->first, 0, rows > browseRows(v,grid) ? rows - browseRows(v,grid) : 0);
 }
 
 // --- A series' page ---
@@ -385,7 +386,7 @@ int libviewSelectedChannel(const LibView *v, const Home *home)
         return -1;
     const HomeRow *row = &home->rows[v->home_row];
     int c = v->home_cols[v->home_row].cursor;
-    return row->channels && c >= 0 && c < row->count ? row->items[c].index : -1;
+    return row->channels && c >= 0 && c < row->count ? homeCard(row,c).index : -1;
 }
 
 void libviewHomeRebuilt(LibView *v, const Home *before, const Home *after)
@@ -432,7 +433,7 @@ bool libviewSelected(const LibView *v, const Library *lib, const Home *home, Lib
         if (v->home_row >= home->count || v->home_cols[v->home_row].cursor >= home->rows[v->home_row].count ||
             home->rows[v->home_row].channels)
             return false;
-        *out = home->rows[v->home_row].items[v->home_cols[v->home_row].cursor];
+        *out = homeCard(&home->rows[v->home_row], v->home_cols[v->home_row].cursor);
         return true;
     case TAB_FILMS:
     case TAB_SERIES:
@@ -451,4 +452,48 @@ bool libviewSelected(const LibView *v, const Library *lib, const Home *home, Lib
     default:
         return false;
     }
+}
+
+int libviewInitial(const LibView *v, const Library *lib, LibGrid grid, int at)
+{
+    LibraryRef ref = libviewGridRef(v, lib, grid, at);
+    char key[NAMING_MAX];
+    namingKey(ref.is_show ? lib->shows[ref.index].name : lib->items[ref.index].name.title, key, sizeof(key));
+    return key[0] >= 'a' && key[0] <= 'z' ? key[0] - 'a' + 1 : 0;
+}
+
+void libviewIndexLetters(LibView *v, const Library *lib, LibGrid grid)
+{
+    int *index = v->initials[grid];
+    memset(index, 0, sizeof(v->initials[grid]));
+    int count = libviewGridCount(v, lib, grid);
+    for (int i = 0; i < count; i++) {
+        int letter = libviewInitial(v, lib, grid, i);
+        if (!index[letter]) index[letter] = i + 1;
+    }
+}
+
+void libviewBrowseJump(LibView *v, const Library *lib, LibGrid grid, int direction, bool letter)
+{
+    int count = libviewGridCount(v, lib, grid);
+    if (!count || !direction) return;
+    Scroll *s = &v->grid[grid];
+    int at = clamp(s->cursor, 0, count - 1);
+    if (letter) {
+        if (grid >= GRID_COLLECTIONS) return;
+        int start = libviewInitial(v, lib, grid, at);
+        if (!v->initials[grid][start]) libviewIndexLetters(v, lib, grid);
+        for (int i = 1; i < 27; i++) {
+            int next = (start + (direction < 0 ? -i : i) + 27) % 27;
+            if (v->initials[grid][next]) {
+                at = v->initials[grid][next] - 1;
+                break;
+            }
+        }
+    } else {
+        at = clamp(at + direction * browseRows(v,grid) * browseCols(v,grid), 0, count - 1);
+    }
+    s->cursor = at;
+    s->first = at / browseCols(v,grid);
+    libviewGridMove(v, grid, count, 0, 0);
 }

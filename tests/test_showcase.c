@@ -191,7 +191,7 @@ static void testRows(void)
     CHECK(home.rows[1].kind == HOME_SERIES && home.rows[1].count == 1 && home.rows[1].items[0].is_show);
     CHECK(home.rows[2].kind == HOME_GENRE && strcmp(home.rows[2].genre, "Drama") == 0 && home.rows[2].count == 3);
     CHECK(home.rows[2].items[0].is_show);  // The series, newest, first.
-    CHECK(strcmp(homeRowName(&home.rows[2]), "Drama") == 0 && strcmp(homeRowName(&home.rows[0]), "Films") == 0);
+    CHECK(strcmp(homeRowName(&home.rows[2]), "Drama") == 0 && strcmp(homeRowName(&home.rows[0]), "Movies") == 0);
     CHECK(home.rows[3].kind == HOME_GENRE && strcmp(home.rows[3].genre, "Comedy") == 0 && home.rows[3].count == 2);
 
     // Started and favorites go first.

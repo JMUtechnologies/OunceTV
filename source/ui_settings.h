@@ -24,5 +24,6 @@ void uiSettingsSetUpdate(const char *now);
 // What the IPTV rows show: its type, address, Xtream user (NULL for an M3U), guide, and how its load goes.
 // The addons added (their names), the one a first A asked to remove (-1 for none), and how they load.
 void uiSettingsSetAddons(const char *const *names, int count, int armed, const char *state);
+void uiOunceSlots(const char *s);
 void uiSettingsSetIptv(const char *kind, const char *address, const char *user, const char *guide, const char *state,
                        bool check_certificates);

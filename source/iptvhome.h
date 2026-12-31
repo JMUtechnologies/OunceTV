@@ -10,6 +10,7 @@
 #include "iptv.h"
 #include "scroll.h"
 
+#define IPTV_TUNES_MAX 256
 #define IPTVHOME_RECENT_MAX 20
 #define IPTVHOME_FAVORITES_MAX 200
 #define IPTVHOME_ROW_MAX 60                       // Channels in a group's row; the guide has them all.
@@ -21,6 +22,9 @@ typedef struct {
     int recent_count;
     char favorites[IPTVHOME_FAVORITES_MAX][IPTV_NAME_MAX];  // In the order they were added.
     int favorite_count;
+    char tuned[IPTV_TUNES_MAX][IPTV_NAME_MAX];
+    unsigned plays[IPTV_TUNES_MAX];
+    int tune_count;
 } IptvMarks;
 
 typedef enum { IPTVROW_RECENT, IPTVROW_FAVORITES, IPTVROW_GROUP } IptvRowKind;
@@ -50,6 +54,7 @@ void iptvMarksRead(IptvMarks *m, const char *text);
 // Writes it. False if it doesn't fit.
 bool iptvMarksWrite(const IptvMarks *m, char *out, size_t size);
 // A channel was watched: first in the recents (the oldest goes when they're full).
+unsigned iptvTuneCount(const IptvMarks *m, const char *name);
 void iptvMarksWatched(IptvMarks *m, const char *name);
 bool iptvMarksIsFavorite(const IptvMarks *m, const char *name);
 // Adds it to the favorites, or takes it out. Returns whether it's one now; false too when they're full.

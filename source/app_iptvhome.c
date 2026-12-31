@@ -15,7 +15,7 @@
 #include "ui_library.h"
 #include "ui_showcase.h"
 
-#define MARKS_TEXT_MAX ((IPTVHOME_RECENT_MAX + IPTVHOME_FAVORITES_MAX) * (IPTV_NAME_MAX + 12) + 1)
+#define MARKS_TEXT_MAX ((IPTVHOME_RECENT_MAX + IPTVHOME_FAVORITES_MAX + IPTV_TUNES_MAX) * (IPTV_NAME_MAX + 16) + 1)
 
 static void marksPath(char *out, size_t size)
 {

@@ -211,7 +211,7 @@ static void setOptions(CURL *curl, const NetRequest *r, struct curl_slist *heade
     curl_easy_setopt(curl, CURLOPT_USERAGENT, own_agent ? r->stream->user_agent : NET_USER_AGENT);
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
     // A sign-in body (password) is never re-sent to wherever a redirect points.
-    curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, r->post_json ? 0L : 1L);
+    curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, (r->post_json || r->no_redirect) ? 0L : 1L);
     curl_easy_setopt(curl, CURLOPT_MAXREDIRS, MAX_REDIRECTS);
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, r->stall_s ? r->stall_s : CONNECT_TIMEOUT_S);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, r->timeout_s);

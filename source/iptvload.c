@@ -176,8 +176,11 @@ static void readGuide(NetClient *c, const IptvList *list, IptvGuide *guide, char
         for (int i = 0; i < list->count; i++)
             ids[i] = list->channels[i].epg_id[0] ? list->channels[i].epg_id : list->channels[i].name;
         r = xmltvBegin(ids, list->count, g_now - IPTV_GUIDE_BEFORE_S, g_now + IPTV_GUIDE_AFTER_S);
-        if (r)
+        if (r) {
+            for (int i=0;i<list->count;i++) ids[i]=list->channels[i].name;
+            xmltvChannelNames(r,ids);
             xmltvKeepDescriptions(r, g_now + IPTV_GUIDE_DESC_S);
+        }
     }
     if (!r) {
         snprintf(error, size, "%s", T("Out of memory"));

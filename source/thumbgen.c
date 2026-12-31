@@ -157,24 +157,43 @@ static const uint8_t CARD_BACK[3] = {0x1C, 0x1C, 0x21};  // The cards' dark colo
 // A logo (RGBA, w x h) all of it, centered with a margin on the cards' color.
 static void drawLogo(const uint8_t *rgba, int w, int h, uint8_t *out, int out_w, int out_h)
 {
-    double scale = (out_w * 0.8) / w < (out_h * 0.8) / h ? (out_w * 0.8) / w : (out_h * 0.8) / h;
-    int dw = (int)(w * scale), dh = (int)(h * scale);
-    dw = dw < 1 ? 1 : dw;
-    dh = dh < 1 ? 1 : dh;
-    int x0 = (out_w - dw) / 2, y0 = (out_h - dh) / 2;
-    for (int y = 0; y < out_h; y++)
-        for (int x = 0; x < out_w; x++) {
-            uint8_t *o = out + ((size_t)y * out_w + x) * 3;
-            memcpy(o, CARD_BACK, 3);
-            if (x < x0 || x >= x0 + dw || y < y0 || y >= y0 + dh)
-                continue;
-            int sx = (int)((x - x0) / scale), sy = (int)((y - y0) / scale);
-            sx = sx < w ? sx : w - 1;
-            sy = sy < h ? sy : h - 1;
-            const uint8_t *px = rgba + ((size_t)sy * w + sx) * 4;
-            for (int c = 0; c < 3; c++)
-                o[c] = (uint8_t)((px[c] * px[3] + CARD_BACK[c] * (255 - px[3])) / 255);
+    // Crop transparent padding, keeping every visible pixel. Choose a light
+    // matte for dark marks, then resample with alpha before reducing to RGB.
+    int left=w, top=h, right=-1, bottom=-1;
+    uint64_t light=0, weight=0;
+    for (int y=0; y<h; y++) for (int x=0; x<w; x++) {
+        const uint8_t *p=rgba+((size_t)y*w+x)*4;
+        if (p[3]<20) continue;
+        if (x<left) left=x;
+        if (x>right) right=x;
+        if (y<top) top=y;
+        if (y>bottom) bottom=y;
+        light += (p[0]*3 + p[1]*6 + p[2])*p[3];
+        weight += p[3];
+    }
+    static const uint8_t pale[] = {230,240,245};
+    const uint8_t *matte = weight && light < weight*840 ? pale : CARD_BACK;
+    int width=right-left+1, height=bottom-top+1;
+    double scale=width>0 && height>0 ? (double)out_w*.88/width : 1;
+    if (height>0 && scale*height>out_h*.84) scale=out_h*.84/height;
+    for (int y=0; y<out_h; ++y) for (int x=0; x<out_w; ++x) {
+        uint8_t *o=out+((size_t)y*out_w+x)*3;
+        double sx=(x+.5-out_w*.5)/scale+(left+right)*.5;
+        double sy=(y+.5-out_h*.5)/scale+(top+bottom)*.5;
+        if (sx<left-.5 || sy<top-.5 || sx>right+.5 || sy>bottom+.5) {memcpy(o,matte,3);continue;}
+        sx=sx<left?left:sx>right?right:sx;
+        sy=sy<top?top:sy>bottom?bottom:sy;
+        int ix=(int)sx, iy=(int)sy;
+        double fx=sx-ix,fy=sy-iy;
+        double rgb[3]={0};
+        for (int j=0;j<4;j++) {
+            int u=ix+((j&1) && ix<right), v=iy+((j&2) && iy<bottom);
+            const uint8_t *p=rgba+((size_t)v*w+u)*4;
+            double k=(j&1?fx:1-fx)*(j&2?fy:1-fy)/255;
+            for (int c=0;c<3;c++) rgb[c]+=k*(p[c]*p[3]+matte[c]*(255-p[3]));
         }
+        for (int c=0;c<3;c++) o[c]=(uint8_t)(rgb[c]+.5);
+    }
 }
 
 // A poster (RGBA): over the cards' color, then cropped to fill the card as a video's picture is.
@@ -215,7 +234,7 @@ static void makeUrl(const Request *r)
     uint8_t *out = rgba ? malloc((size_t)out_w * out_h * 3) : NULL;
     bool drawn = out && (poster ? drawPoster(rgba, w, h, out, out_w, out_h)
                                 : (drawLogo(rgba, w, h, out, out_w, out_h), true));
-    if (drawn && !stbi_write_jpg(r->jpg, out_w, out_h, 3, out, JPEG_QUALITY))
+    if (drawn && !stbi_write_jpg(r->jpg, out_w, out_h, 3, out, poster ? JPEG_QUALITY : 95))
         remove(r->jpg);
     else if (!out && (status == 404 || status == 403 || (ok && !fits)))
         markNone(r->jpg);  // Gone, or not a picture. Without an answer, it's tried again next time.

@@ -118,7 +118,7 @@ const char *homeRowTitle(HomeRowKind kind)
     case HOME_FAVORITES: return T("Favorites");
     case HOME_RECENT: return T("Recently added");
     case HOME_SERIES: return T("Series");
-    case HOME_FILMS: return T("Films");
+    case HOME_FILMS: return T("Movies");
     case HOME_CHANNELS_RECENT: return T("Recently watched");
     case HOME_CHANNELS_FAVORITES: return T("Favorite channels");
     case HOME_CHANNELS: return T("All channels");
@@ -128,6 +128,6 @@ const char *homeRowTitle(HomeRowKind kind)
 
 const char *homeRowName(const HomeRow *row)
 {
-    bool named = row->kind == HOME_GENRE || row->kind == HOME_CHANNELS || row->kind == HOME_CATEGORY;
+    bool named = row->kind == HOME_FILMS || row->kind == HOME_SERIES || row->kind == HOME_GENRE || row->kind == HOME_CHANNELS || row->kind == HOME_CATEGORY;
     return named && row->genre[0] ? row->genre : homeRowTitle(row->kind);
 }

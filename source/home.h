@@ -31,11 +31,12 @@ typedef enum {
 } HomeRowKind;
 
 #define HOME_GENRE_ROWS 8     // Showcase: rows of genres, the most common first.
-#define HOME_ROWS_MAX (4 + 2 * IPTV_GROUPS_MAX) // IPTV groups, film categories, and fixed rows.
+#define HOME_ROWS_MAX (5 + 2 * IPTV_GROUPS_MAX) // IPTV groups, film categories, and fixed rows.
 #define HOME_GENRE_NAME_MAX 64
 
 typedef struct {
     HomeRowKind kind;
+    LibraryRef *catalog; // Discovery rows use dedicated storage for the full catalog.
     LibraryRef items[HOME_ROW_ITEMS];  // A row of channels': index is a channel of the IPTV list.
     bool up_next[HOME_ROW_ITEMS];  // Continue watching: an episode not started, next in its series.
     int count;
@@ -77,7 +78,24 @@ const char *homeShowOverview(const Library *lib, int show);
 // The IPTV list's Showcase (homeiptv.c): channels' rows of its Home (Recently watched, Favorite
 // channels, each group, as iptvHomeBuild made them), then lib's films and series (an Xtream
 // account's, the newest first) and a row for each of film_groups (its film categories) with films.
+void homeIptvHighlights(Home *home, const Library *lib, const ResumeList *resume, const Watched *watched);
 void homeComputeIptv(Home *home, const IptvHome *channels, const IptvList *list, const Library *lib,
                      const IptvGroup *film_groups, int film_group_count);
 // The row's place in another Home of the same source: the row of the same kind and name, -1 if none.
 int homeFindRow(const Home *home, const HomeRow *row);
+
+static inline LibraryRef homeCard(const HomeRow *row, int i)
+{
+    return row->catalog ? row->catalog[i] : row->items[i];
+}
+
+#include "xtreamvod.h"
+typedef struct {
+    LibraryRef recommended[XTREAM_FILMS_MAX + XTREAM_SHOWS_MAX];
+    LibraryRef movies[XTREAM_FILMS_MAX], series[XTREAM_SHOWS_MAX];
+    LibraryRef trending[200];
+    LibraryRef watched[WATCHED_MAX], games[IPTV_CHANNELS_MAX], bySport[IPTV_CHANNELS_MAX];
+} Discovery;
+
+void homeDiscover(Home *home, Discovery *data, const Library *lib, const Watched *watched);
+bool homeGameNow(const char *title, const char *channel, int64_t start, int64_t end, int64_t now);

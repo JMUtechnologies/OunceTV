@@ -1,3 +1,4 @@
+#include "service_icons.h"
 #include "ui_tiles.h"
 
 #include <stdio.h>
@@ -200,19 +201,14 @@ void uiDrawCaseTile(const Library *lib, LibraryRef ref, int x, int y, bool focus
     int w = TILE_CASE_W, h = TILE_CASE_H;
     if (focused)
         drawShadow(x, y, w, h);
-    // The case: a dark shell, its spine a shade lighter with two ridges, then the cover in it.
-    gfxFillRoundRect(x, y, w, h, CASE_R, GFX_RGB(0x0B, 0x0C, 0x0F));
-    gfxFillRoundRect(x + 1, y + 1, SPINE_W + 2, h - 2, CASE_R - 1, COLOR_SURFACE_HI);
-    gfxFillRect(x + 4, y + 8, 1, h - 16, COLOR_SURFACE);
-    gfxFillRect(x + 7, y + 8, 1, h - 16, COLOR_SURFACE);
-    int cx = x + SPINE_W + 1, cy = y + COVER_INSET, cw = w - SPINE_W - 1 - COVER_INSET, ch = h - 2 * COVER_INSET;
+    gfxFillRoundRect(x, y, w, h, CASE_R, focused ? COLOR_ACCENT : COLOR_SURFACE_HI);
+    int cx = x + 2, cy = y + 2, cw = w - 4, ch = h - 4;
     const char *art = uiLibThumbnailsOn() ? uiTilePosterArt(lib, ref) : NULL;
     const uint32_t *poster = art ? thumbGetPoster(art) : NULL;
     if (poster)
         drawFilled(poster, THUMB_POSTER_W, THUMB_POSTER_H, cx, cy, cw, ch, COVER_R);
     else
         drawFrameCover(lib, ref, cx, cy, cw, ch);
-    gfxFillRect(cx, cy, 1, ch, GFX_RGB(0x0B, 0x0C, 0x0F));  // The cover's edge against the spine.
     if (progress >= 0)
         drawProgress(cx + 8, y + h - 12, cw - 16, progress);
     drawDownload(lib, ref, cx + 15.0f, y + 15.0f, 9.5f, cx, cy, cw, ch, COVER_R);
@@ -227,7 +223,8 @@ void uiDrawChannelTile(const IptvChannel *c, const char *on_now, double progress
     int w = TILE_WIDE_W, h = TILE_WIDE_H;
     if (focused)
         drawShadow(x, y, w, h);
-    const uint32_t *logo = uiLibThumbnailsOn() && c->logo[0] ? thumbGet(c->logo, 0) : NULL;
+    const uint32_t *logo = uiLibThumbnailsOn() ? channelCard(c->name) : NULL;
+    if (!logo && uiLibThumbnailsOn() && c->logo[0]) logo = thumbGet(c->logo, 0);
     bool no_logo = !c->logo[0] || !uiLibThumbnailsOn() || thumbIsNone(c->logo, 0);
     if (logo) {
         drawFilled(logo, THUMB_W, THUMB_H, x, y, w, h, WIDE_R);

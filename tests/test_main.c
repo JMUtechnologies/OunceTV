@@ -99,6 +99,7 @@ int main(void)
     testStats();
     testTrickplay();
     testLiveTv();
+    testLiveFilter();
     testDvr();
     testHlsMaster();
     testDownloads();

@@ -73,6 +73,7 @@ typedef struct {
 // master list can add its other sound tracks and subtitles as lists 1 on.
 typedef struct {
     bool running;
+    bool relay_vod;              // Growing event playlist for finite relay VOD.
     pthread_t thread;
     pthread_mutex_t lock;
     pthread_cond_t wake;
@@ -231,11 +232,11 @@ static int earliestReader(HlsSession *ses, int list)
 
 // A live list's text keeps only what's near its readers: a channel's list
 // can hold hours, and FFmpeg reads the whole text each time. Subtitles are
-// read by KaiVideo itself, from the segments' addresses: they need none.
+// read by OunceTV itself, from the segments' addresses: they need none.
 static void trimLive(HlsSession *ses, int list)
 {
     HlsPlaylist *p = &ses->lists[list].list;
-    if (p->ended)
+    if (p->ended || ses->relay_vod)
         return;
     if (p->subtitles) {
         hlsPlaylistTrim(p, p->count);
@@ -244,6 +245,13 @@ static void trimLive(HlsSession *ses, int list)
     int reader = earliestReader(ses, list);
     if (reader >= 0)
         hlsPlaylistTrim(p, reader - LIVE_KEEP_BEHIND);
+}
+
+// The parser treats a VOD type as complete even without ENDLIST. A growing
+// relay playlist must use EVENT to remain refreshable until it ends.
+static bool validRelayManifest(const HlsSession *ses, const char *text)
+{
+    return !ses->relay_vod || !strstr(text, "#EXT-X-PLAYLIST-TYPE:VOD") || strstr(text, "#EXT-X-ENDLIST");
 }
 
 // Live lists: read them again, and take what was added (segments keep their numbers). Under the lock.
@@ -262,6 +270,12 @@ static void reread(HlsSession *ses)
         pthread_mutex_lock(&ses->lock);
         if (!ok)
             continue;
+        if (!validRelayManifest(ses, media.data)) {
+            netResponseFree(&media);
+            ses->failed = true;
+            pthread_cond_broadcast(&ses->wake);
+            continue;
+        }
         // New segments go at the end, by their numbers: a channel's own list
         // drops its old ones as it goes, the server's keeps them all.
         int added = hlsPlaylistAppend(&ses->lists[i].list, media.data, url);
@@ -336,7 +350,7 @@ static void loadSubtitleList(HlsSession *ses, int list, unsigned choice)
         netResponseFree(&r);
     }
     if (ok)
-        hlsPlaylistTrim(&fresh, fresh.count);  // No text needed: KaiVideo reads its segments itself.
+        hlsPlaylistTrim(&fresh, fresh.count);  // No text needed: OunceTV reads its segments itself.
     pthread_mutex_lock(&ses->lock);
     MediaList *m = &ses->lists[list];
     if (ok && choice == ses->subtitle_choice) {
@@ -598,9 +612,9 @@ static bool loadList(HlsSession *ses, int slot, int list, bool subtitles, const 
     if (!getText(ses, url, &media))
         return false;
     MediaList *m = &ses->lists[slot];
-    bool ok = hlsPlaylistParseList(media.data, url, start_ns, list, subtitles, &m->list);
+    bool ok = validRelayManifest(ses, media.data) && hlsPlaylistParseList(media.data, url, start_ns, list, subtitles, &m->list);
     netResponseFree(&media);
-    if (ok && !m->list.ended)  // Live: what FFmpeg is told of starts near the end.
+    if (ok && !m->list.ended && !ses->relay_vod)  // Live: start near the end.
         hlsPlaylistTrim(&m->list, m->list.count - LIVE_KEEP);
     snprintf(m->url, sizeof(m->url), "%s", url);
     m->loaded = ok;
@@ -650,9 +664,9 @@ static bool readPlaylists(HlsSession *ses, const char *master_url, int64_t start
     bool ok;
     ses->list_count = 1;
     if (!is_master) {  // Already the one with the segments.
-        ok = hlsPlaylistParse(first.data, master_url, start_ns, &VIDEO);
+        ok = validRelayManifest(ses, first.data) && hlsPlaylistParse(first.data, master_url, start_ns, &VIDEO);
         ses->not_hls = !ok && strncmp(first.data, "#EXTM3U", 7) != 0;  // A plain stream, or a page.
-        if (ok && !VIDEO.ended)  // Live: what FFmpeg is told of starts near the end.
+        if (ok && !VIDEO.ended && !ses->relay_vod)  // Live: start near the end.
             hlsPlaylistTrim(&VIDEO, VIDEO.count - LIVE_KEEP);
         snprintf(ses->lists[0].url, sizeof(ses->lists[0].url), "%s", master_url);
         ses->lists[0].loaded = ok;
@@ -698,10 +712,11 @@ bool hlsDirectWasNotHls(void)
 }
 
 static bool start(HlsSession *ses, const char *master_url, const char *auth, long long max_bitrate, long timeout_s,
-                  int64_t start_ns, const volatile bool *cancel)
+                  int64_t start_ns, const volatile bool *cancel, bool relay_vod)
 {
     stopSession(ses);
     memset(ses, 0, sizeof(*ses));
+    ses->relay_vod = relay_vod;
     pthread_mutex_init(&ses->lock, NULL);
     pthread_cond_init(&ses->wake, NULL);
     ses->start_cancel = cancel;
@@ -742,7 +757,7 @@ bool hlsStartDirectAny(const char *url, long long max_bitrate, bool any_certific
     g_next_any_certificate = any_certificate;
     if (stream)
         g_next_stream = *stream;
-    bool ok = start(ses, url, NULL, max_bitrate, DIRECT_TIMEOUT_S, 0, cancel);
+    bool ok = start(ses, url, NULL, max_bitrate, DIRECT_TIMEOUT_S, 0, cancel, false);
     g_next_any_certificate = false;
     memset(&g_next_stream, 0, sizeof(g_next_stream));
     if (ok)
@@ -767,7 +782,7 @@ bool hlsStartDirectAny(const char *url, long long max_bitrate, bool any_certific
         break;
     default:
         snprintf(error, error_size, "%s",
-                 ses->not_hls ? T("This channel isn't sent as HLS (.m3u8): KaiVideo can't play it yet.")
+                 ses->not_hls ? T("This channel isn't sent as HLS (.m3u8): OunceTV can't play it yet.")
                               : T("The channel's own stream can't be read."));
         break;
     }
@@ -778,7 +793,7 @@ bool hlsStart(const char *master_url, const char *authorization, int64_t start_n
               char *error, size_t error_size)
 {
     HlsSession *ses = &g_main;
-    bool ok = start(ses, master_url, authorization, 0, PLAYLIST_TIMEOUT_S, start_ns, cancel);
+    bool ok = start(ses, master_url, authorization, 0, PLAYLIST_TIMEOUT_S, start_ns, cancel, false);
     if (!ok)
         snprintf(error, error_size, "%s", T("The server didn't start converting this video."));
     return ok;
@@ -787,9 +802,17 @@ bool hlsStart(const char *master_url, const char *authorization, int64_t start_n
 bool hlsStartAudio(const char *url, const char *authorization, int64_t start_ns, const volatile bool *cancel,
                    char *error, size_t error_size)
 {
-    bool ok = start(&g_audio, url, authorization, 0, PLAYLIST_TIMEOUT_S, start_ns, cancel);
+    bool ok = start(&g_audio, url, authorization, 0, PLAYLIST_TIMEOUT_S, start_ns, cancel, false);
     if (!ok)
         snprintf(error, error_size, "%s", T("The server didn't start converting this sound track."));
+    return ok;
+}
+
+bool hlsStartRelayVod(const char *url, int64_t start_ns, const volatile bool *cancel, char *error, size_t error_size)
+{
+    bool ok = start(&g_main, url, NULL, 0, PLAYLIST_TIMEOUT_S, start_ns, cancel, true);
+    if (!ok)
+        snprintf(error, error_size, "%s", T("The relay couldn't start this video."));
     return ok;
 }
 
@@ -852,7 +875,7 @@ bool hlsIsLive(void)
     if (!ses->running)
         return false;
     pthread_mutex_lock(&ses->lock);
-    bool live = !VIDEO.ended;
+    bool live = !VIDEO.ended && !ses->relay_vod;
     pthread_mutex_unlock(&ses->lock);
     return live;
 }
@@ -865,13 +888,13 @@ bool hlsCushionReady(int64_t from_ns)
     pthread_mutex_lock(&ses->lock);
     // Live TV is made as it plays: a segment as long as the longest, and a
     // margin, must be there already, or playback catches up with the server.
-    bool live = !VIDEO.ended;
+    bool live = !VIDEO.ended && !ses->relay_vod;
     int64_t span = live ? VIDEO.longest_ns + LIVE_MARGIN_NS : CUSHION_NS;
     int first, last;
     hlsPlaylistSpan(&VIDEO, from_ns, span, &first, &last);
     if (last > first + AHEAD - 1)
         last = first + AHEAD - 1;  // Only this many are fetched ahead.
-    bool ready = !live || from_ns + span <= VIDEO.end_ns;
+    bool ready = (!live && (!ses->relay_vod || VIDEO.ended)) || from_ns + span <= VIDEO.end_ns;
     for (int i = first; i <= last && ready; i++) {
         int slot = findSlot(ses, 0, i);
         ready = slot >= 0 && ses->slots[slot].state == SLOT_READY;

@@ -1,6 +1,6 @@
 # Credits and source history
 
-OunceTV 1.00 is an independent Switch 2 project maintained by [JMUtechnologies](https://github.com/JMUtechnologies). Thank you to the authors who made this work possible.
+OunceTV 1.01 is an independent Switch 2 project maintained by [JMUtechnologies](https://github.com/JMUtechnologies). Thank you to the authors who made this work possible.
 
 ## KaiVideo
 
@@ -31,3 +31,9 @@ The 24 December 2026 development snapshot adapts the KaiVideo base for large IPT
 The combined OunceTV project is available under the [GNU General Public License, version 3 or later](LICENSE). The individual upstream files retain their original notices. Other libraries and fonts are listed in the [dependency credits](docs/legal.md), including [FFmpeg](https://ffmpeg.org/), [libounce](https://github.com/ouncebrew/libounce) and [OunceVK](https://github.com/ouncebrew/OunceVK). Thanks also to [ounce-devkit](https://github.com/ouncebrew/ounce-devkit) and [kaiHEN](https://github.com/ouncebrew/kaihen).
 
 OunceTV does not represent the upstream projects or Nintendo.
+
+## Update 1.01
+
+App author credit — cold ak jmutechnologies.
+
+The bundled US charts use Apple’s [movie](https://itunes.apple.com/us/rss/topmovies/limit=100/json) and [TV season](https://itunes.apple.com/us/rss/toptvseasons/limit=100/json) feeds. Service and channel marks identify their respective brands. They belong to their owners and are excluded from the source code license. [Discovery+](https://commons.wikimedia.org/wiki/File:Discovery%2B.png) and [DreamWorks](https://commons.wikimedia.org/wiki/File:DreamWorks2016.svg) marks were sourced through Wikimedia Commons.

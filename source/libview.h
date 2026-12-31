@@ -20,7 +20,7 @@
 #define LIBVIEW_HOME_COL_PX 222  // A Home card and the gap after it.
 #define LIBVIEW_GRID_ROW_PX 186  // A row of cards on Films and Series.
 #define LIBVIEW_LIST_ROW_PX 58   // An episode or a search result.
-#define LIBVIEW_LIVE_ROW_PX 76   // A channel in Live TV's guide.
+#define LIBVIEW_LIVE_ROW_PX 67   // A channel in Live TV's guide.
 #define LIBVIEW_RESULTS 200
 #define LIBVIEW_SEASONS 100  // Seasons are numbered below 100.
 #define LIBVIEW_QUERY_MAX 64
@@ -38,7 +38,7 @@ typedef enum {
 } LibTab;
 
 #define LIBVIEW_TABS (LIBRARY_COLLECTIONS + 6)
-#define LIBVIEW_LIVE_ROWS 6  // Channels in view.
+#define LIBVIEW_LIVE_ROWS 4  // Channels in view.
 
 typedef struct {
     LibTab kind;
@@ -59,9 +59,9 @@ typedef struct {
 
 // The Showcase style's: one row in view under its large picture, with posters across.
 #define LIBVIEW_SHOWCASE_ROWS 1
-#define LIBVIEW_SHOWCASE_COLS 9
-#define LIBVIEW_SHOWCASE_ROW_PX 226
-#define LIBVIEW_SHOWCASE_COL_PX 132
+#define LIBVIEW_SHOWCASE_COLS 7
+#define LIBVIEW_SHOWCASE_ROW_PX 272
+#define LIBVIEW_SHOWCASE_COL_PX 174
 #define LIBVIEW_SHOWCASE_WIDE_COLS 4
 #define LIBVIEW_SHOWCASE_WIDE_COL_PX 262
 
@@ -92,6 +92,10 @@ typedef struct {
     // Films and Series showing one category (an Xtream account's): its films' item indexes and its
     // series' show indexes, the app's (libviewSetGridOnly). NULL: all of them.
     const int *only[GRID_COLLECTIONS];
+    bool timeline;
+    int catalogOptions[GRID_COLLECTIONS][5], optionRow;
+    bool optionsOpen;
+    int initials[GRID_COLLECTIONS][27]; // One-based positions in the current filter.
     int only_count[GRID_COLLECTIONS];
     int64_t live_at;  // And the time in its guide (livetv.h): 0 for now.
 } LibView;
@@ -169,3 +173,11 @@ int libviewSelectedChannel(const LibView *v, const Home *home);
 // Home was made again (before, as it was, to after): each row keeps its place and the cursor its row,
 // found by kind and name, when rows came or went above them (Recently watched, Favorites...).
 void libviewHomeRebuilt(LibView *v, const Home *before, const Home *after);
+
+void libviewIndexLetters(LibView *v, const Library *lib, LibGrid grid);
+int libviewInitial(const LibView *v, const Library *lib, LibGrid grid, int at);
+void libviewBrowseJump(LibView *v, const Library *lib, LibGrid grid, int direction, bool letter);
+
+static inline int browseCols(const LibView *v,int grid) {return v->iptv && grid<GRID_COLLECTIONS ? 7 : LIBVIEW_COLS;}
+static inline int browseRows(const LibView *v,int grid) {return v->iptv && grid<GRID_COLLECTIONS ? 2 : LIBVIEW_GRID_ROWS;}
+static inline int browseHeight(const LibView *v,int grid) {return v->iptv && grid<GRID_COLLECTIONS ? 270 : LIBVIEW_GRID_ROW_PX;}

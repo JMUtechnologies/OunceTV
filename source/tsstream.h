@@ -1,10 +1,11 @@
-// A live stream sent as it is over HTTP (an IPTV channel's MPEG-TS, not
-// HLS): a thread downloads it into a window that the player's picture and
+// A live MPEG-TS stream or a finite movie conversion over HTTP.
+// A thread downloads it into a window that the player's picture and
 // sound read from, each at its own pace; nothing can seek in it. One at a time.
 #pragma once
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #include <libavformat/avformat.h>
 
@@ -23,6 +24,15 @@ typedef enum {
 // headers its list or addon asks for (stream may be NULL).
 TsStart tsStreamStart(const char *url, bool any_certificate, const StreamHeaders *stream,
                       const volatile bool *cancel, char *error, size_t error_size);
+TsStart tsStreamStartVod(const char *url, int64_t start_ns, int64_t duration_ns,
+                         const volatile bool *cancel, char *error, size_t error_size);
+bool tsStreamIsVod(void);
+int64_t tsStreamVodStartNs(void);
+int64_t tsStreamVodDurationNs(void);
+bool tsStreamVodFailed(void);
+void tsStreamVodReadersReady(void);
+double tsStreamVodAheadMB(void);
+bool tsStreamVodBuffered(void);
 void tsStreamStop(void);
 bool tsStreamIsLocation(const char *location);
 // A reader of the stream for FFmpeg (fmt comes allocated). False if it isn't running.

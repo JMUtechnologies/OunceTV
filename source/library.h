@@ -39,6 +39,10 @@ typedef struct {
     char *series_overview;  // Its series' summary, kept by one of its episodes only; or NULL.
     char *backdrop;      // A wide picture for the Showcase's large picture (thumbs.h's key), or NULL.
     bool nfo_series;     // While scanning: its series' tvshow.nfo was read into it (the nearest folder's wins).
+    bool mature, uhd, hdr;
+    int rating, popularity;
+    long long sourceSeries;
+    char language[3];
 } LibraryItem;
 
 // What a server says of a video besides its name.
@@ -52,6 +56,10 @@ typedef struct {
     const char *genres; // "Drama, Comedy", or NULL or "" for none.
     const char *series_overview;  // Its series' summary (given to one episode of each), or NULL.
     const char *backdrop;  // A wide picture (its series' for an episode), or NULL or "".
+    bool mature, uhd, hdr;
+    int rating, popularity;
+    long long sourceSeries;
+    char language[3];
 } LibraryRemote;
 
 typedef struct {

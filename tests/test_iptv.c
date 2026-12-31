@@ -159,6 +159,12 @@ static void testXtream(void)
           list.groups[0].count == 1 && !strcmp(list.channels[0].epg_id, "one.example") &&
           !strcmp(list.channels[1].number, "2") &&
           !strcmp(list.channels[1].url, "http://tv.example:8080/live/kai%20user/p%26ss%2Fword/102.m3u8"));
+    CHECK(xtreamParseCategories("[{\"category_id\":1,\"category_name\":\"US| NBC HD/RAW 60fps\"},"
+                                "{\"category_id\":2,\"category_name\":\"US| NBC 4K\"}]",&list));
+    CHECK(xtreamParseLive("[{\"stream_id\":71,\"name\":\"NBC\",\"category_id\":1},"
+                          "{\"stream_id\":72,\"name\":\"NBC\",\"category_id\":2}]",&a,&list));
+    CHECK(list.group_count==1 && list.count==2 && list.groups[0].count==2 &&
+          list.channels[0].group==list.channels[1].group && !strcmp(list.groups[0].name,"US| NBC"));
     CHECK(!xtreamParseLive("{\"user_info\":{}}", &a, &list));
     iptvListFree(&list);
 }
@@ -203,6 +209,36 @@ static void testGuide(void)
     CHECK(xmltvParseTime("20261122043000 -0430") == NOV_22_0800 + 3600);
     CHECK(xmltvParseTime("202611220900") == NOV_22_0800 + 3600);
     CHECK(xmltvParseTime("2026112") == 0 && xmltvParseTime("20261322090000") == 0 && xmltvParseTime(NULL) == 0);
+
+    const char *idsExtra[]={"missing","other","exact","wrong"};
+    const char *namesExtra[]={"US: ESPN HD","News HD","US: ESPN 4K","ESPN2"};
+    XmltvReader *extra=xmltvBegin(idsExtra,4,NOV_22_0800,NOV_22_0800+7200);
+    xmltvChannelNames(extra,namesExtra);
+    const char *xml="<tv><channel id='espn.us'><display-name>ESPN</display-name></channel>"
+        "<channel id='n1'><display-name>News</display-name></channel>"
+        "<channel id='n2'><display-name>News</display-name></channel>"
+        "<programme channel='espn.us' start='20261122080000 +0000' stop='20261122090000 +0000'><title>Match</title></programme>"
+        "<programme channel='exact' start='20261122080000 +0000' stop='20261122090000 +0000'><title>Exact</title></programme>"
+        "<programme channel='n1' start='20261122080000 +0000' stop='20261122090000 +0000'><title>Local</title></programme></tv>";
+    for (size_t j=0;xml[j];j++) CHECK(xmltvFeed(extra,xml+j,1));
+    int matches=0;
+    const LiveProgram *pExtra=xmltvPrograms(extra,0,&matches);
+    CHECK(matches==1 && pExtra && !strcmp(pExtra->title,"Match"));
+    CHECK(!xmltvPrograms(extra,1,&matches) && !matches);
+    pExtra=xmltvPrograms(extra,2,&matches);
+    CHECK(matches==1 && pExtra && !strcmp(pExtra->title,"Exact"));
+    CHECK(!xmltvPrograms(extra,3,&matches));
+    int recovered=0;
+    CHECK(xmltvCoverage(extra,&recovered)==2 && recovered==1);
+    xmltvFree(extra);
+    const char *siblings[]={"espn.us","US: ESPN HD","espn2.us"};
+    const char *same[]={"ESPN","US: ESPN HD","ESPN2"};
+    extra=xmltvBegin(siblings,3,NOV_22_0800,NOV_22_0800+7200);
+    xmltvChannelNames(extra,same);
+    const char *onlyPrograms=strstr(xml,"<programme");
+    CHECK(xmltvFeed(extra,onlyPrograms,strlen(onlyPrograms)));
+    CHECK(xmltvCoverage(extra,&recovered)==2 && recovered==1);
+    xmltvFree(extra);
 
     // Plain, fed a few bytes at a time (cuts land inside tags).
     XmltvReader *r = xmltvBegin(IDS, 4, NOV_22_0800, NOV_22_0800 + 24 * 3600);
